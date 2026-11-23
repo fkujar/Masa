@@ -1,0 +1,1100 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Masa</title>
+<meta name="theme-color" content="#0E1013">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Masa">
+<meta name="description" content="Plan de comidas, recetas y registro de calorías para volumen y definición.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+@font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+html,body{height:100%;background:#0E1013;overscroll-behavior:none}
+*{-webkit-tap-highlight-color:transparent}
+button{touch-action:manipulation}
+
+body{margin:0;background:#0E1013}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #7C93FF;outline-offset:2px}
+input::placeholder{color:#667085}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="tpl">
+<div style="width: 100%; max-width: 520px; margin: 0 auto; height: 100vh; height: 100dvh; position: relative; overflow: hidden; box-sizing: border-box; background: #0E1013; color: #F2F4F7; font-family: Archivo, system-ui, sans-serif">
+<div id="scroller" style="position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-top: env(safe-area-inset-top); padding-bottom: calc(110px + env(safe-area-inset-bottom))">
+
+<sc-if value="{{isPlan}}" hint-placeholder-val="{{true}}">
+<div>
+  <div style="padding: 20px 20px 0; display: flex; justify-content: space-between; align-items: center; gap: 12px">
+    <div style="min-width: 0">
+      <h1 style="margin: 0; font-size: 36px; line-height: 1; font-weight: 800; font-stretch: 112%; letter-spacing: -0.5px">{{dayTitle}}</h1>
+      <p style="margin: 6px 0 0; font-size: 14px; color: #98A2B3">{{daySub}}</p>
+    </div>
+    <div style="display: flex; gap: 8px; flex: none">
+      <span aria-label="Racha de días terminados" style="display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px; border-radius: 999px; background: #1A1D21; border: 1px solid #2A2E35; font-size: 18px; font-weight: 800">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="#F5B23D" aria-hidden="true"><path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.5-5 .2 1.8 1 3 2.2 3.2C11 9 11.5 5 12 2z"/></svg>{{streak}}
+      </span>
+      <button type="button" onClick="{{goPerfil}}" aria-label="Ir a progreso y perfil" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #2A2E35; background: #1A1D21; color: #F2F4F7; font: 800 17px Archivo, sans-serif">F</button>
+    </div>
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 2px; padding: 16px 8px 0">
+    <button type="button" onClick="{{prevWeek}}" aria-label="Semana anterior" style="flex: none; width: 28px; height: 60px; border: 0; background: transparent; color: #667085; font: 400 22px Archivo, sans-serif">‹</button>
+    <div style="flex: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px">
+      <sc-for list="{{week}}" as="d" hint-placeholder-count="7">
+        <button type="button" onClick="{{d.pick}}" aria-label="{{d.label}}" style="display: grid; justify-items: center; gap: 4px; padding: 8px 0 7px; border: 0; border-radius: 16px; background: {{d.bg}}; font-family: Archivo, sans-serif">
+          <span style="font-size: 12px; font-weight: 600; color: {{d.sub}}">{{d.l}}</span>
+          <span style="font-size: 19px; font-weight: 800; color: {{d.fg}}">{{d.n}}</span>
+          <span style="width: 6px; height: 6px; border-radius: 50%; background: {{d.dot}}"></span>
+        </button>
+      </sc-for>
+    </div>
+    <button type="button" onClick="{{nextWeek}}" aria-label="Semana siguiente" style="flex: none; width: 28px; height: 60px; border: 0; background: transparent; color: #667085; font: 400 22px Archivo, sans-serif">›</button>
+  </div>
+
+  <div style="margin: 16px 14px 0; background: #1A1D21; border: 1px solid #2A2E35; border-radius: 28px; padding: 18px 18px 18px">
+    <p style="margin: 0; text-align: center; font-size: 14px; color: #98A2B3">Calorías consumidas</p>
+    <p style="margin: 4px 0 0; text-align: center; font-size: 40px; line-height: 1; font-weight: 800; font-stretch: 115%; letter-spacing: -1px"><span style="color: {{accent}}">{{eatK}}</span><span style="color: #667085"> / </span>{{tK}}</p>
+    <svg width="320" height="116" viewBox="5 52 320 116" role="img" aria-label="{{status}}" style="display: block; margin: 6px auto 0; overflow: visible">
+      <path d="M24,118 A230,230 0 0 1 306,118" fill="none" stroke="#2A2E35" stroke-width="12" stroke-linecap="round"/>
+      <path d="M24,118 A230,230 0 0 1 306,118" pathLength="100" fill="none" stroke="{{accent}}" stroke-width="12" stroke-linecap="round" stroke-dasharray="{{arcPct}} 100"/>
+      <line x1="{{tLo.x1}}" y1="{{tLo.y1}}" x2="{{tLo.x2}}" y2="{{tLo.y2}}" stroke="#F2F4F7" stroke-width="3" stroke-linecap="round"/>
+      <line x1="{{tHi.x1}}" y1="{{tHi.y1}}" x2="{{tHi.x2}}" y2="{{tHi.y2}}" stroke="#F2F4F7" stroke-width="3" stroke-linecap="round"/>
+      <sc-if value="{{hasEat}}" hint-placeholder-val="{{false}}"><circle cx="{{endX}}" cy="{{endY}}" r="9" fill="#0E1013" stroke="{{accent}}" stroke-width="4"/></sc-if>
+      <text x="{{lLoX}}" y="{{lLoY}}" text-anchor="middle" font-size="13" font-weight="700" fill="#98A2B3" font-family="Archivo, sans-serif">{{loTxt}}</text>
+      <text x="{{lHiX}}" y="{{lHiY}}" text-anchor="middle" font-size="13" font-weight="700" fill="#98A2B3" font-family="Archivo, sans-serif">{{hiTxt}}</text>
+    </svg>
+    <p style="margin: 2px 0 0; text-align: center; font-size: 14px; font-weight: 600">{{status}}</p>
+    <p style="margin: 2px 0 0; text-align: center; font-size: 13px; color: #98A2B3">El rango marcado es tu objetivo ±10 %. {{plannedTxt}}.</p>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 18px">
+      <div>
+        <p style="margin: 0; font-size: 13px; color: #98A2B3">Proteína</p>
+        <p style="margin: 2px 0 0; font-size: 18px; font-weight: 800; white-space: nowrap">{{eatP}}<span style="color: #667085; font-weight: 600"> / {{tP}} g</span></p>
+        <div style="height: 6px; border-radius: 3px; background: #2A2E35; margin-top: 6px; overflow: hidden"><div style="height: 100%; width: {{bP}}%; background: #FF6B6F; border-radius: 3px"></div></div>
+      </div>
+      <div>
+        <p style="margin: 0; font-size: 13px; color: #98A2B3">Carbos</p>
+        <p style="margin: 2px 0 0; font-size: 18px; font-weight: 800; white-space: nowrap">{{eatC}}<span style="color: #667085; font-weight: 600"> / {{tC}} g</span></p>
+        <div style="height: 6px; border-radius: 3px; background: #2A2E35; margin-top: 6px; overflow: hidden"><div style="height: 100%; width: {{bC}}%; background: #F5B23D; border-radius: 3px"></div></div>
+      </div>
+      <div>
+        <p style="margin: 0; font-size: 13px; color: #98A2B3">Grasas</p>
+        <p style="margin: 2px 0 0; font-size: 18px; font-weight: 800; white-space: nowrap">{{eatF}}<span style="color: #667085; font-weight: 600"> / {{tF}} g</span></p>
+        <div style="height: 6px; border-radius: 3px; background: #2A2E35; margin-top: 6px; overflow: hidden"><div style="height: 100%; width: {{bF}}%; background: #2EC4B2; border-radius: 3px"></div></div>
+      </div>
+    </div>
+    <sc-if value="{{notDone}}" hint-placeholder-val="{{true}}">
+      <button type="button" onClick="{{finishDay}}" style="width: 100%; margin-top: 18px; min-height: 52px; border: 0; border-radius: 999px; background: #F2F4F7; color: #0E1013; font: 800 17px Archivo, sans-serif">Terminar día</button>
+    </sc-if>
+    <sc-if value="{{dayDone}}" hint-placeholder-val="{{false}}">
+      <button type="button" onClick="{{reopenDay}}" style="width: 100%; margin-top: 18px; min-height: 52px; border: 1.5px solid #2EC4B2; border-radius: 999px; background: transparent; color: #2EC4B2; font: 800 17px Archivo, sans-serif">Día terminado. Tocá para reabrir</button>
+    </sc-if>
+  </div>
+
+  <div style="display: flex; gap: 10px; padding: 14px 14px 0">
+    <button type="button" onClick="{{regen}}" style="flex: 1; min-height: 46px; border: 1px solid #2A2E35; border-radius: 14px; background: #1A1D21; color: #F2F4F7; font: 700 15px Archivo, sans-serif">Generar otro menú</button>
+    <button type="button" onClick="{{goCompras}}" style="flex: 1; min-height: 46px; border: 1px solid #2A2E35; border-radius: 14px; background: #1A1D21; color: #F2F4F7; font: 700 15px Archivo, sans-serif">Lista de compras</button>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 12px; padding: 14px 14px 0">
+    <sc-for list="{{meals}}" as="m" hint-placeholder-count="5">
+      <div style="background: #1A1D21; border: 1px solid #2A2E35; border-radius: 24px; padding: 16px 16px 14px">
+        <h2 style="margin: 0; font-size: 22px; font-weight: 800; font-stretch: 108%">{{m.slot}}</h2>
+        <p style="margin: 3px 0 0; font-size: 14px; color: #98A2B3; white-space: pre">{{m.meta}}</p>
+        <div style="display: flex; align-items: center; gap: 12px; margin-top: 12px">
+          <button type="button" onClick="{{m.open}}" style="flex: 1; min-width: 0; padding: 0; border: 0; background: transparent; text-align: left; font-family: Archivo, sans-serif; color: {{m.dim}}">
+            <span style="display: block; font-size: 17px; line-height: 1.25; font-weight: 700">{{m.name}}</span>
+            <span style="display: block; margin-top: 3px; font-size: 13px; line-height: 1.4; color: #98A2B3">{{m.ing}}</span>
+          </button>
+          <sc-if value="{{m.has}}" hint-placeholder-val="{{true}}">
+            <button type="button" onClick="{{m.toggle}}" aria-label="{{m.checkLabel}}" style="flex: none; width: 44px; height: 44px; border-radius: 50%; border: 2px solid {{m.ring}}; background: {{m.fill}}; display: grid; place-items: center; padding: 0">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{m.check}}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            </button>
+          </sc-if>
+        </div>
+        <sc-for list="{{m.extras}}" as="x" hint-placeholder-count="0">
+          <div style="display: flex; align-items: center; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #2A2E35">
+            <span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 600">{{x.name}} <span style="font-weight: 400; color: #98A2B3">{{x.qty}}</span></span>
+            <span style="font-size: 14px; color: #98A2B3; white-space: nowrap">{{x.kcal}} kcal</span>
+            <button type="button" onClick="{{x.del}}" aria-label="Quitar" style="flex: none; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #2A2E35; color: #F2F4F7; font: 400 18px Archivo, sans-serif">×</button>
+          </div>
+        </sc-for>
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 8px; margin-top: 14px">
+          <button type="button" onClick="{{m.open}}" style="min-height: 42px; border: 0; border-radius: 999px; background: #2A2E35; color: #F2F4F7; font: 600 14px Archivo, sans-serif">Receta</button>
+          <button type="button" onClick="{{m.reroll}}" style="min-height: 42px; border: 0; border-radius: 999px; background: #2A2E35; color: #F2F4F7; font: 600 14px Archivo, sans-serif">Cambiar</button>
+          <button type="button" onClick="{{m.add}}" style="min-height: 42px; border: 0; border-radius: 999px; background: #2A2E35; color: #F2F4F7; font: 600 14px Archivo, sans-serif">+ Agregar</button>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{isRecetas}}" hint-placeholder-val="{{false}}">
+<div>
+  <div style="padding: 20px 20px 0">
+    <h1 style="margin: 0; font-size: 36px; line-height: 1; font-weight: 800; font-stretch: 112%">Recetas</h1>
+    <p style="margin: 6px 0 0; font-size: 14px; color: #98A2B3">35 recetas con porciones ajustadas a tus macros</p>
+  </div>
+  <div style="padding: 16px 14px 0">
+    <label for="q" style="display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 14px; border-radius: 16px; background: #1A1D21; border: 1px solid #2A2E35; color: #98A2B3">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="search" value="{{q}}" onChange="{{onQ}}" placeholder="Buscar receta o ingrediente" style="flex: 1; min-width: 0; border: 0; background: transparent; font: 400 16px Archivo, sans-serif; color: #F2F4F7">
+    </label>
+  </div>
+  <div style="display: flex; gap: 8px; padding: 12px 14px 4px; flex-wrap: wrap">
+    <sc-for list="{{rfilters}}" as="fl" hint-placeholder-count="5">
+      <button type="button" onClick="{{fl.pick}}" style="min-height: 40px; padding: 0 14px; border-radius: 999px; font: 600 14px Archivo, sans-serif; border: 1.5px solid {{fl.bd}}; background: {{fl.bg}}; color: {{fl.fg}}">{{fl.label}}</button>
+    </sc-for>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 8px; padding: 8px 14px 0">
+    <sc-for list="{{rlist}}" as="r" hint-placeholder-count="8">
+      <button type="button" onClick="{{r.open}}" style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 14px 16px; border: 1px solid #2A2E35; border-radius: 18px; background: #1A1D21; text-align: left; font-family: Archivo, sans-serif; color: #F2F4F7">
+        <span style="min-width: 0"><span style="display: block; font-size: 16px; line-height: 1.25; font-weight: 700">{{r.name}}</span><span style="display: block; margin-top: 4px; font-size: 13px; color: #98A2B3">{{r.meta}}</span></span>
+        <span style="text-align: right"><span style="display: block; font-size: 20px; line-height: 1; font-weight: 800">{{r.kcal}}</span><span style="display: block; margin-top: 3px; font-size: 12px; color: #98A2B3">kcal</span><span style="display: block; margin-top: 5px; font-size: 13px; font-weight: 700; color: #FF8E91">P {{r.p}} g</span></span>
+      </button>
+    </sc-for>
+    <sc-if value="{{rEmpty}}" hint-placeholder-val="{{false}}">
+      <p style="margin: 20px 6px; font-size: 15px; color: #98A2B3">No hay recetas con ese filtro. Probá con otra palabra o elegí Todas.</p>
+    </sc-if>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{isCompras}}" hint-placeholder-val="{{false}}">
+<div>
+  <div style="padding: 20px 20px 0">
+    <h1 style="margin: 0; font-size: 36px; line-height: 1; font-weight: 800; font-stretch: 112%">Compras</h1>
+    <p style="margin: 6px 0 0; font-size: 14px; color: #98A2B3">Todo en peso crudo, según el menú del día elegido</p>
+  </div>
+  <div style="margin: 16px 14px 0; padding: 4px; border-radius: 16px; background: #1A1D21; border: 1px solid #2A2E35; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px">
+    <sc-for list="{{sdays}}" as="d" hint-placeholder-count="4">
+      <button type="button" onClick="{{d.pick}}" style="min-height: 42px; border: 0; border-radius: 12px; font: 700 15px Archivo, sans-serif; background: {{d.bg}}; color: #F2F4F7">{{d.label}}</button>
+    </sc-for>
+  </div>
+  <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 14px 20px 0; font-size: 14px; color: #98A2B3">
+    <span>{{shopProg}}</span>
+    <span style="display: flex; gap: 6px">
+      <button type="button" onClick="{{clearShop}}" style="min-height: 40px; padding: 0 12px; border-radius: 12px; border: 1px solid #344054; background: transparent; font: 600 14px Archivo, sans-serif; color: #F2F4F7">Desmarcar</button>
+      <button type="button" onClick="{{copyShop}}" style="min-height: 40px; padding: 0 12px; border-radius: 12px; border: 1px solid #344054; background: transparent; font: 600 14px Archivo, sans-serif; color: #F2F4F7">Copiar lista</button>
+    </span>
+  </div>
+  <div style="padding: 4px 20px 0">
+    <sc-for list="{{shop}}" as="g" hint-placeholder-count="5">
+      <div>
+        <h2 style="margin: 20px 0 2px; font-size: 18px; font-weight: 800">{{g.name}}</h2>
+        <sc-for list="{{g.items}}" as="it" hint-placeholder-count="3">
+          <button type="button" onClick="{{it.toggle}}" style="width: 100%; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0; border: 0; border-bottom: 1px solid #2A2E35; background: transparent; font: 400 16px Archivo, sans-serif; color: {{it.color}}; text-align: left">
+            <span style="width: 24px; height: 24px; flex: none; border-radius: 50%; border: 2px solid {{it.box}}; background: {{it.fill}}; display: grid; place-items: center; color: #0E1013"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span style="flex: 1; text-decoration: {{it.deco}}">{{it.name}}</span>
+            <span style="font-weight: 800; white-space: nowrap; text-decoration: {{it.deco}}">{{it.qty}}</span>
+          </button>
+        </sc-for>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{isPerfil}}" hint-placeholder-val="{{false}}">
+<div>
+  <div style="padding: 20px 20px 0">
+    <h1 style="margin: 0; font-size: 36px; line-height: 1; font-weight: 800; font-stretch: 112%">Progreso</h1>
+    <p style="margin: 6px 0 0; font-size: 14px; color: #98A2B3">Tu semana, tu peso y tus requerimientos</p>
+  </div>
+  <div style="margin: 16px 14px 0; background: #1A1D21; border: 1px solid #2A2E35; border-radius: 24px; padding: 16px">
+    <h2 style="margin: 0; font-size: 18px; font-weight: 800">Calorías de la semana</h2>
+    <div style="position: relative; height: 140px; margin-top: 14px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; align-items: end">
+      <div style="position: absolute; left: 0; right: 0; top: {{wTarget}}%; border-top: 1.5px dashed #667085"></div>
+      <sc-for list="{{wbars}}" as="b" hint-placeholder-count="7">
+        <div style="height: {{b.h}}%; min-height: 4px; border-radius: 8px 8px 4px 4px; background: {{b.color}}"></div>
+      </sc-for>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-top: 6px; text-align: center; font-size: 12px; color: #98A2B3">
+      <sc-for list="{{wbars}}" as="b" hint-placeholder-count="7"><span>{{b.l}}</span></sc-for>
+    </div>
+    <p style="margin: 10px 0 0; font-size: 13px; color: #98A2B3">La línea punteada es tu objetivo. Verde: dentro del rango. Rojo: te pasaste.</p>
+  </div>
+
+  <div style="margin: 12px 14px 0; background: #1A1D21; border: 1px solid #2A2E35; border-radius: 24px; padding: 16px">
+    <h2 style="margin: 0; font-size: 18px; font-weight: 800">Peso</h2>
+    <div style="display: flex; align-items: center; gap: 8px; margin-top: 12px">
+      <button type="button" onClick="{{lwDec}}" aria-label="Restar 100 gramos" style="width: 44px; height: 48px; border: 0; border-radius: 12px; background: #2A2E35; color: #F2F4F7; font: 700 20px Archivo, sans-serif">−</button>
+      <span style="flex: 1; text-align: center; font-size: 24px; font-weight: 800">{{lw}} kg</span>
+      <button type="button" onClick="{{lwInc}}" aria-label="Sumar 100 gramos" style="width: 44px; height: 48px; border: 0; border-radius: 12px; background: #2A2E35; color: #F2F4F7; font: 700 20px Archivo, sans-serif">+</button>
+      <button type="button" onClick="{{logAdd}}" style="min-height: 48px; padding: 0 16px; border: 0; border-radius: 14px; background: {{accent}}; color: #0E1013; font: 800 15px Archivo, sans-serif">Anotar hoy</button>
+    </div>
+    <sc-if value="{{hasChart}}" hint-placeholder-val="{{false}}">
+      <svg width="326" height="120" viewBox="0 0 326 120" role="img" aria-label="Evolución del peso" style="display: block; margin-top: 12px">
+        <line x1="34" x2="320" y1="16" y2="16" stroke="#2A2E35"/>
+        <line x1="34" x2="320" y1="96" y2="96" stroke="#2A2E35"/>
+        <text x="28" y="20" text-anchor="end" font-size="11" fill="#98A2B3" font-family="Archivo, sans-serif">{{chMax}}</text>
+        <text x="28" y="100" text-anchor="end" font-size="11" fill="#98A2B3" font-family="Archivo, sans-serif">{{chMin}}</text>
+        <polyline points="{{chPts}}" fill="none" stroke="{{accent}}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+        <text x="34" y="116" font-size="11" fill="#98A2B3" font-family="Archivo, sans-serif">{{chFrom}}</text>
+        <text x="320" y="116" text-anchor="end" font-size="11" fill="#98A2B3" font-family="Archivo, sans-serif">{{chTo}}</text>
+      </svg>
+    </sc-if>
+    <p style="margin: 10px 0 0; font-size: 14px; line-height: 1.45; color: #D0D5DD">{{advice}}</p>
+    <sc-if value="{{hasAdj}}" hint-placeholder-val="{{false}}">
+      <button type="button" onClick="{{applyAdj}}" style="margin-top: 10px; min-height: 42px; padding: 0 14px; border: 0; border-radius: 12px; background: #F2F4F7; color: #0E1013; font: 700 14px Archivo, sans-serif">{{adjLabel}}</button>
+    </sc-if>
+    <sc-for list="{{logs}}" as="l" hint-placeholder-count="2">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 46px; border-bottom: 1px solid #2A2E35; font-size: 15px">
+        <span style="flex: 1">{{l.date}}</span><b>{{l.w}} kg</b>
+        <button type="button" onClick="{{l.del}}" style="min-height: 40px; padding: 0 8px; border: 0; background: transparent; color: #98A2B3; font: 500 14px Archivo, sans-serif">Borrar</button>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="margin: 12px 14px 0; background: #1A1D21; border: 1px solid #2A2E35; border-radius: 24px; padding: 16px">
+    <p style="margin: 0; font-size: 14px; color: #98A2B3">Calorías por día</p>
+    <p style="margin: 2px 0 0; font-size: 44px; line-height: 1; font-weight: 800; font-stretch: 115%">{{tK}}</p>
+    <p style="margin: 6px 0 0; font-size: 13px; color: #98A2B3">Mantenimiento estimado {{tdee}} kcal, basal {{bmr}} kcal</p>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid #2A2E35">
+      <div><p style="margin: 0; font-size: 13px; color: #FF8E91">Proteína</p><p style="margin: 2px 0 0; font-size: 20px; font-weight: 800">{{tP}} g</p><p style="margin: 0; font-size: 12px; color: #98A2B3">{{pk}} g/kg</p></div>
+      <div><p style="margin: 0; font-size: 13px; color: #F5B23D">Carbos</p><p style="margin: 2px 0 0; font-size: 20px; font-weight: 800">{{tC}} g</p><p style="margin: 0; font-size: 12px; color: #98A2B3">{{ck}} g/kg</p></div>
+      <div><p style="margin: 0; font-size: 13px; color: #4FD6C5">Grasas</p><p style="margin: 2px 0 0; font-size: 20px; font-weight: 800">{{tF}} g</p><p style="margin: 0; font-size: 12px; color: #98A2B3">{{fk}} g/kg</p></div>
+    </div>
+  </div>
+
+  <h2 style="margin: 24px 20px 0; font-size: 20px; font-weight: 800">Objetivo</h2>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 10px 14px 0">
+    <sc-for list="{{goals}}" as="g" hint-placeholder-count="4">
+      <button type="button" onClick="{{g.pick}}" style="min-height: 64px; border-radius: 16px; border: 1.5px solid {{g.bd}}; background: {{g.bg}}; color: {{g.fg}}; padding: 10px 12px; text-align: left; font: 700 16px Archivo, sans-serif; line-height: 1.2">{{g.name}}<span style="display: block; margin-top: 3px; font-size: 13px; font-weight: 500; color: {{g.sub}}">{{g.desc}}</span></button>
+    </sc-for>
+  </div>
+  <h2 style="margin: 24px 20px 4px; font-size: 20px; font-weight: 800">Tus datos</h2>
+  <div style="padding: 0 14px">
+    <sc-for list="{{steppers}}" as="s" hint-placeholder-count="4">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 60px; border-bottom: 1px solid #2A2E35; padding: 0 6px">
+        <span style="font-size: 16px; font-weight: 600">{{s.label}}</span>
+        <span style="display: flex; align-items: center; gap: 8px">
+          <button type="button" onClick="{{s.dec}}" aria-label="{{s.decLabel}}" style="width: 44px; height: 44px; border: 0; border-radius: 12px; background: #2A2E35; color: #F2F4F7; font: 700 20px Archivo, sans-serif">−</button>
+          <span style="min-width: 92px; text-align: center; font-size: 19px; font-weight: 800; white-space: nowrap">{{s.value}}</span>
+          <button type="button" onClick="{{s.inc}}" aria-label="{{s.incLabel}}" style="width: 44px; height: 44px; border: 0; border-radius: 12px; background: #2A2E35; color: #F2F4F7; font: 700 20px Archivo, sans-serif">+</button>
+        </span>
+      </div>
+    </sc-for>
+  </div>
+  <p style="margin: 18px 20px 8px; font-size: 14px; font-weight: 600; color: #98A2B3">Sexo</p>
+  <div style="display: flex; gap: 8px; padding: 0 14px; flex-wrap: wrap">
+    <sc-for list="{{sexes}}" as="x" hint-placeholder-count="2">
+      <button type="button" onClick="{{x.pick}}" style="min-height: 40px; padding: 0 16px; border-radius: 999px; font: 600 14px Archivo, sans-serif; border: 1.5px solid {{x.bd}}; background: {{x.bg}}; color: {{x.fg}}">{{x.label}}</button>
+    </sc-for>
+  </div>
+  <p style="margin: 18px 20px 8px; font-size: 14px; font-weight: 600; color: #98A2B3">Actividad</p>
+  <div style="display: flex; flex-direction: column; gap: 6px; padding: 0 14px">
+    <sc-for list="{{acts}}" as="a" hint-placeholder-count="5">
+      <button type="button" onClick="{{a.pick}}" style="min-height: 46px; padding: 0 14px; border-radius: 14px; font: 600 15px Archivo, sans-serif; text-align: left; border: 1.5px solid {{a.bd}}; background: {{a.bg}}; color: {{a.fg}}">{{a.label}}</button>
+    </sc-for>
+  </div>
+  <p style="margin: 18px 20px 8px; font-size: 14px; font-weight: 600; color: #98A2B3">Comidas por día</p>
+  <div style="display: flex; gap: 8px; padding: 0 14px; flex-wrap: wrap">
+    <sc-for list="{{mealOpts}}" as="o" hint-placeholder-count="4">
+      <button type="button" onClick="{{o.pick}}" style="min-height: 40px; padding: 0 16px; border-radius: 999px; font: 600 14px Archivo, sans-serif; border: 1.5px solid {{o.bd}}; background: {{o.bg}}; color: {{o.fg}}">{{o.label}}</button>
+    </sc-for>
+  </div>
+  <p style="margin: 18px 20px 8px; font-size: 14px; font-weight: 600; color: #98A2B3">No como o no tengo</p>
+  <div style="display: flex; gap: 8px; flex-wrap: wrap; padding: 0 14px">
+    <sc-for list="{{excl}}" as="e" hint-placeholder-count="6">
+      <button type="button" onClick="{{e.pick}}" style="min-height: 40px; padding: 0 14px; border-radius: 999px; font: 600 14px Archivo, sans-serif; border: 1.5px solid {{e.bd}}; background: {{e.bg}}; color: {{e.fg}}">{{e.label}}</button>
+    </sc-for>
+  </div>
+  <p style="margin: 20px 20px 0; font-size: 13px; line-height: 1.5; color: #98A2B3">Calorías con la fórmula Mifflin-St Jeor por tu nivel de actividad. Valores de alimentos aproximados; tomá el peso crudo como referencia. Son estimaciones y no reemplazan a un nutricionista.</p>
+</div>
+</sc-if>
+</div>
+
+<nav aria-label="Secciones" style="position: absolute; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 4; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 6px; border-radius: 999px; background: #1A1D21; border: 1px solid #2A2E35; box-shadow: 0 10px 30px rgba(0,0,0,.5)">
+  <sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+    <button type="button" onClick="{{t.go}}" style="display: grid; justify-items: center; gap: 2px; min-height: 56px; padding: 6px 0 4px; border: 0; border-radius: 999px; background: {{t.bg}}; font: 700 12px Archivo, sans-serif; color: {{t.color}}">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{t.icon}}"/></svg>
+      {{t.label}}
+    </button>
+  </sc-for>
+</nav>
+
+<sc-if value="{{hasSheet}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; inset: 0; z-index: 6">
+  <button type="button" onClick="{{closeSheet}}" aria-label="Cerrar receta" style="position: absolute; inset: 0; border: 0; background: rgba(0,0,0,.6)"></button>
+  <div role="dialog" aria-label="{{sh.name}}" style="position: absolute; left: 0; right: 0; bottom: 0; max-height: calc(100% - env(safe-area-inset-top) - 24px); overflow-y: auto; background: #16191D; border-top: 1px solid #2A2E35; border-radius: 28px 28px 0 0; padding: 10px 0 calc(24px + env(safe-area-inset-bottom))">
+    <div style="width: 44px; height: 5px; border-radius: 3px; background: #344054; margin: 0 auto 8px"></div>
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 4px 20px 0">
+      <div>
+        <p style="margin: 0; font-size: 14px; font-weight: 600; color: #98A2B3">{{sh.meta}}</p>
+        <h2 style="margin: 4px 0 0; font-size: 28px; line-height: 1.05; font-weight: 800; font-stretch: 110%">{{sh.name}}</h2>
+      </div>
+      <button type="button" onClick="{{closeSheet}}" aria-label="Cerrar" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #2A2E35; color: #F2F4F7; font: 400 24px Archivo, sans-serif">×</button>
+    </div>
+    <sc-if value="{{sh.browse}}" hint-placeholder-val="{{false}}">
+      <div style="padding: 12px 20px 0">
+        <p style="margin: 0 0 6px; font-size: 14px; color: #98A2B3">Porciones calculadas para</p>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap">
+          <sc-for list="{{sh.slots}}" as="o" hint-placeholder-count="2">
+            <button type="button" onClick="{{o.pick}}" style="min-height: 38px; padding: 0 12px; border-radius: 999px; font: 600 14px Archivo, sans-serif; border: 1.5px solid {{o.bd}}; background: {{o.bg}}; color: {{o.fg}}">{{o.label}}</button>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+    <sc-if value="{{sh.ok}}" hint-placeholder-val="{{true}}">
+      <div>
+        <div style="margin: 16px 16px 0; background: #1F2328; border: 1px solid #2A2E35; border-radius: 20px; padding: 14px 16px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; border-bottom: 4px solid #F2F4F7; padding-bottom: 6px">
+            <span style="font-size: 17px; font-weight: 700">Calorías</span>
+            <span style="font-size: 40px; line-height: 1; font-weight: 800; font-stretch: 115%">{{sh.k}}</span>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding-top: 10px">
+            <div><p style="margin: 0; font-size: 13px; color: #98A2B3">Proteína</p><p style="margin: 0; font-size: 22px; font-weight: 800; color: #FF8E91">{{sh.p}} g</p></div>
+            <div><p style="margin: 0; font-size: 13px; color: #98A2B3">Carbos</p><p style="margin: 0; font-size: 22px; font-weight: 800; color: #F5B23D">{{sh.c}} g</p></div>
+            <div><p style="margin: 0; font-size: 13px; color: #98A2B3">Grasas</p><p style="margin: 0; font-size: 22px; font-weight: 800; color: #4FD6C5">{{sh.f}} g</p></div>
+          </div>
+          <p style="margin: 10px 0 0; font-size: 13px; color: #98A2B3">{{sh.target}}</p>
+        </div>
+        <h3 style="margin: 22px 20px 0; font-size: 20px; font-weight: 800">Ingredientes</h3>
+        <p style="margin: 4px 20px 0; font-size: 14px; color: #98A2B3">Elegí una variante y los gramos se recalculan para mantener tus macros.</p>
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) 76px 84px; gap: 0 8px; padding: 12px 20px 6px; font-size: 13px; font-weight: 600; color: #98A2B3; border-bottom: 1px solid #2A2E35">
+          <span>Ingrediente</span><span style="text-align: right">Crudo</span><span style="text-align: right">Cocido</span>
+        </div>
+        <div style="padding: 0 20px">
+          <sc-for list="{{sh.rows}}" as="r" hint-placeholder-count="4">
+            <div style="padding: 12px 0; border-bottom: 1px solid #2A2E35">
+              <div style="display: grid; grid-template-columns: minmax(0, 1fr) 76px 84px; gap: 0 8px; align-items: baseline">
+                <span style="font-size: 15px; font-weight: 600">{{r.name}}<span style="display: block; font-size: 13px; font-weight: 400; color: #98A2B3">{{r.sub}}</span></span>
+                <span style="text-align: right; font-size: 16px; font-weight: 800; white-space: nowrap">{{r.raw}}</span>
+                <span style="text-align: right; font-size: 14px; color: #98A2B3">{{r.cooked}}<span style="display: block; font-size: 12px">{{r.ck}}</span></span>
+              </div>
+              <sc-if value="{{r.hasAlts}}" hint-placeholder-val="{{false}}">
+                <div style="display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap">
+                  <sc-for list="{{r.alts}}" as="a" hint-placeholder-count="3">
+                    <button type="button" onClick="{{a.pick}}" style="min-height: 36px; padding: 0 12px; border-radius: 999px; font: 600 14px Archivo, sans-serif; border: 1.5px solid {{a.bd}}; background: {{a.bg}}; color: {{a.fg}}">{{a.label}}</button>
+                  </sc-for>
+                </div>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+        <h3 style="margin: 22px 20px 0; font-size: 20px; font-weight: 800">Preparación</h3>
+        <ol style="margin: 10px 20px 0; padding-left: 22px; font-size: 15px; line-height: 1.5; color: #D0D5DD">
+          <sc-for list="{{sh.steps}}" as="st" hint-placeholder-count="3"><li style="margin-bottom: 8px">{{st.t}}</li></sc-for>
+        </ol>
+      </div>
+    </sc-if>
+    <sc-if value="{{sh.blocked}}" hint-placeholder-val="{{false}}">
+      <p style="margin: 16px 20px 0; font-size: 15px; color: #98A2B3">Esta receta no tiene variantes compatibles con lo que excluiste en tu perfil.</p>
+    </sc-if>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; padding: 18px 16px 0">
+      <sc-if value="{{sh.inPlan}}" hint-placeholder-val="{{true}}">
+        <button type="button" onClick="{{sh.ate}}" style="flex: 1 1 100%; min-height: 52px; border: 0; border-radius: 999px; background: {{sh.ateBg}}; color: {{sh.ateFg}}; font: 800 16px Archivo, sans-serif">{{sh.ateLabel}}</button>
+      </sc-if>
+      <sc-if value="{{sh.browse}}" hint-placeholder-val="{{false}}">
+        <button type="button" onClick="{{sh.use}}" style="flex: 1 1 100%; min-height: 52px; border: 0; border-radius: 999px; background: {{accent}}; color: #0E1013; font: 800 16px Archivo, sans-serif">{{sh.useLabel}}</button>
+      </sc-if>
+      <sc-if value="{{sh.inPlan}}" hint-placeholder-val="{{true}}">
+        <button type="button" onClick="{{sh.other}}" style="flex: 1; min-height: 48px; border: 0; border-radius: 999px; background: #2A2E35; color: #F2F4F7; font: 700 15px Archivo, sans-serif">Otra receta</button>
+      </sc-if>
+      <button type="button" onClick="{{sh.fav}}" style="flex: 1; min-height: 48px; border: 0; border-radius: 999px; background: #2A2E35; color: #F2F4F7; font: 700 15px Archivo, sans-serif">{{sh.favLabel}}</button>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{hasAdd}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; inset: 0; z-index: 7">
+  <button type="button" onClick="{{closeAdd}}" aria-label="Cerrar" style="position: absolute; inset: 0; border: 0; background: rgba(0,0,0,.6)"></button>
+  <div role="dialog" aria-label="{{ad.slot}}" style="position: absolute; left: 0; right: 0; bottom: 0; max-height: calc(100% - env(safe-area-inset-top) - 24px); overflow-y: auto; background: #16191D; border-top: 1px solid #2A2E35; border-radius: 28px 28px 0 0; padding: 10px 0 calc(24px + env(safe-area-inset-bottom))">
+    <div style="width: 44px; height: 5px; border-radius: 3px; background: #344054; margin: 0 auto 8px"></div>
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 4px 20px 0">
+      <h2 style="margin: 0; font-size: 26px; font-weight: 800; font-stretch: 110%">{{ad.slot}}</h2>
+      <button type="button" onClick="{{closeAdd}}" aria-label="Cerrar" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #2A2E35; color: #F2F4F7; font: 400 24px Archivo, sans-serif">×</button>
+    </div>
+    <div style="margin: 14px 16px 0; padding: 4px; border-radius: 16px; background: #1F2328; display: grid; grid-template-columns: 1fr 1fr; gap: 4px">
+      <button type="button" onClick="{{ad.tFood}}" style="min-height: 42px; border: 0; border-radius: 12px; background: {{ad.bgFood}}; color: #F2F4F7; font: 700 15px Archivo, sans-serif">Alimento</button>
+      <button type="button" onClick="{{ad.tManual}}" style="min-height: 42px; border: 0; border-radius: 12px; background: {{ad.bgManual}}; color: #F2F4F7; font: 700 15px Archivo, sans-serif">Cargar a mano</button>
+    </div>
+
+    <sc-if value="{{ad.isFood}}" hint-placeholder-val="{{true}}">
+      <div style="padding: 0 16px">
+        <label for="aq" style="display: flex; align-items: center; gap: 10px; min-height: 48px; margin-top: 12px; padding: 0 14px; border-radius: 14px; background: #1F2328; color: #98A2B3">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="aq" type="search" value="{{ad.q}}" onChange="{{ad.onQ}}" placeholder="Buscar alimento (banana, pollo, yogur…)" style="flex: 1; min-width: 0; border: 0; background: transparent; font: 400 16px Archivo, sans-serif; color: #F2F4F7">
+        </label>
+        <sc-if value="{{ad.picked}}" hint-placeholder-val="{{false}}">
+          <div style="margin-top: 12px; background: #1F2328; border: 1.5px solid {{accent}}; border-radius: 18px; padding: 14px">
+            <p style="margin: 0; font-size: 16px; font-weight: 700">{{ad.fName}}</p>
+            <div style="display: flex; align-items: center; gap: 6px; margin-top: 10px">
+              <sc-if value="{{ad.notUnit}}" hint-placeholder-val="{{true}}"><button type="button" onClick="{{ad.gDec2}}" aria-label="Restar 50" style="width: 44px; height: 44px; border: 0; border-radius: 12px; background: #2A2E35; color: #F2F4F7; font: 700 14px Archivo, sans-serif">−50</button></sc-if>
+              <button type="button" onClick="{{ad.gDec}}" aria-label="Restar" style="width: 44px; height: 44px; border: 0; border-radius: 12px; background: #2A2E35; color: #F2F4F7; font: 700 20px Archivo, sans-serif">−</button>
+              <span style="flex: 1; text-align: center"><span style="display: block; font-size: 22px; font-weight: 800">{{ad.fQty}}</span><span style="display: block; font-size: 12px; color: #98A2B3">{{ad.fSub}}</span></span>
+              <button type="button" onClick="{{ad.gInc}}" aria-label="Sumar" style="width: 44px; height: 44px; border: 0; border-radius: 12px; background: #2A2E35; color: #F2F4F7; font: 700 20px Archivo, sans-serif">+</button>
+              <sc-if value="{{ad.notUnit}}" hint-placeholder-val="{{true}}"><button type="button" onClick="{{ad.gInc2}}" aria-label="Sumar 50" style="width: 44px; height: 44px; border: 0; border-radius: 12px; background: #2A2E35; color: #F2F4F7; font: 700 14px Archivo, sans-serif">+50</button></sc-if>
+            </div>
+            <p style="margin: 10px 0 0; font-size: 14px; color: #D0D5DD"><b style="font-size: 18px; color: #F2F4F7">{{ad.fK}} kcal</b>   P {{ad.fP}} g   C {{ad.fC}} g   G {{ad.fF}} g</p>
+            <button type="button" onClick="{{ad.addFood}}" style="width: 100%; margin-top: 12px; min-height: 50px; border: 0; border-radius: 999px; background: {{accent}}; color: #0E1013; font: 800 16px Archivo, sans-serif">Sumar al día</button>
+          </div>
+        </sc-if>
+        <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 12px">
+          <sc-for list="{{ad.list}}" as="f" hint-placeholder-count="6">
+            <button type="button" onClick="{{f.pick}}" style="display: block; width: 100%; padding: 10px 14px; border: 1.5px solid {{f.bd}}; border-radius: 14px; background: transparent; text-align: left; font-family: Archivo, sans-serif; color: #F2F4F7">
+              <span style="display: block; font-size: 15px; font-weight: 600">{{f.name}}</span>
+              <span style="display: block; font-size: 13px; color: #98A2B3">{{f.info}}</span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ad.isManual}}" hint-placeholder-val="{{false}}">
+      <div style="padding: 4px 16px 0">
+        <label for="mn" style="display: block; margin-top: 12px; font-size: 14px; font-weight: 600; color: #98A2B3">Qué comiste</label>
+        <input id="mn" type="text" value="{{ad.name}}" onChange="{{ad.onName}}" placeholder="Ej.: empanada de carne" style="box-sizing: border-box; width: 100%; margin-top: 6px; min-height: 48px; padding: 0 14px; border: 1px solid #344054; border-radius: 14px; background: #1F2328; font: 400 16px Archivo, sans-serif; color: #F2F4F7">
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px">
+          <label for="mk" style="font-size: 14px; font-weight: 600; color: #98A2B3">Calorías<input id="mk" type="text" inputmode="decimal" value="{{ad.k}}" onChange="{{ad.onK}}" placeholder="kcal" style="box-sizing: border-box; display: block; width: 100%; margin-top: 6px; min-height: 48px; padding: 0 14px; border: 1px solid #344054; border-radius: 14px; background: #1F2328; font: 400 16px Archivo, sans-serif; color: #F2F4F7"></label>
+          <label for="mp" style="font-size: 14px; font-weight: 600; color: #FF8E91">Proteína (g)<input id="mp" type="text" inputmode="decimal" value="{{ad.p}}" onChange="{{ad.onP}}" placeholder="0" style="box-sizing: border-box; display: block; width: 100%; margin-top: 6px; min-height: 48px; padding: 0 14px; border: 1px solid #344054; border-radius: 14px; background: #1F2328; font: 400 16px Archivo, sans-serif; color: #F2F4F7"></label>
+          <label for="mc" style="font-size: 14px; font-weight: 600; color: #F5B23D">Carbos (g)<input id="mc" type="text" inputmode="decimal" value="{{ad.c}}" onChange="{{ad.onC}}" placeholder="0" style="box-sizing: border-box; display: block; width: 100%; margin-top: 6px; min-height: 48px; padding: 0 14px; border: 1px solid #344054; border-radius: 14px; background: #1F2328; font: 400 16px Archivo, sans-serif; color: #F2F4F7"></label>
+          <label for="mf" style="font-size: 14px; font-weight: 600; color: #4FD6C5">Grasas (g)<input id="mf" type="text" inputmode="decimal" value="{{ad.f}}" onChange="{{ad.onF}}" placeholder="0" style="box-sizing: border-box; display: block; width: 100%; margin-top: 6px; min-height: 48px; padding: 0 14px; border: 1px solid #344054; border-radius: 14px; background: #1F2328; font: 400 16px Archivo, sans-serif; color: #F2F4F7"></label>
+        </div>
+        <p style="margin: 10px 0 0; font-size: 13px; color: #98A2B3">Si dejás las calorías vacías, se calculan con los macros.</p>
+        <button type="button" onClick="{{ad.addManual}}" style="width: 100%; margin-top: 14px; min-height: 50px; border: 0; border-radius: 999px; background: {{accent}}; color: #0E1013; font: 800 16px Archivo, sans-serif">Sumar al día</button>
+      </div>
+    </sc-if>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}">
+  <div role="status" style="position: absolute; left: 50%; bottom: calc(100px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 9; background: #F2F4F7; color: #0E1013; padding: 10px 16px; border-radius: 999px; font-size: 15px; font-weight: 700; white-space: nowrap">{{toast}}</div>
+</sc-if>
+</div>
+</template>
+<script>
+/* Mini runtime: renderiza el template x-dc (holes {{}}, sc-if, sc-for, onClick/onChange) con morph de DOM */
+(function () {
+  'use strict';
+  class DCLogic {
+    constructor(props) { this.props = props || {}; this.state = {}; }
+    setState(p) {
+      const patch = typeof p === 'function' ? p(this.state, this.props) : p;
+      this.state = Object.assign({}, this.state, patch);
+      DC.schedule();
+    }
+    forceUpdate() { DC.schedule(); }
+  }
+  window.DCLogic = DCLogic;
+
+  const HOLE = /\{\{\s*([^}]+?)\s*\}\}/g;
+  const WHOLE = /^\{\{\s*([^}]+?)\s*\}\}$/;
+
+  function lookup(path, scope) {
+    if (path === 'true') return true;
+    if (path === 'false') return false;
+    if (/^-?\d+(\.\d+)?$/.test(path)) return Number(path);
+    const parts = path.split('.');
+    let v;
+    for (let i = scope.length - 1; i >= 0; i--) { if (parts[0] in scope[i]) { v = scope[i][parts[0]]; break; } }
+    for (let i = 1; i < parts.length; i++) { if (v == null) return undefined; v = v[parts[i]]; }
+    return v;
+  }
+  const str = v => (v == null || v === false) ? '' : String(v);
+  function interp(text, scope) {
+    const m = text.match(WHOLE);
+    if (m) return lookup(m[1], scope);
+    return text.replace(HOLE, (_, p) => str(lookup(p, scope)));
+  }
+
+  function build(node, scope, out) {
+    if (node.nodeType === 3) { out.push(document.createTextNode(str(interp(node.nodeValue, scope)))); return; }
+    if (node.nodeType !== 1) return;
+    const tag = node.localName;
+    if (tag === 'sc-if') {
+      if (interp(node.getAttribute('value') || '', scope)) node.childNodes.forEach(c => build(c, scope, out));
+      return;
+    }
+    if (tag === 'sc-for') {
+      const list = interp(node.getAttribute('list') || '', scope) || [];
+      const as = node.getAttribute('as') || 'item';
+      list.forEach((item, idx) => {
+        const s = {}; s[as] = item; s.$index = idx;
+        const sc = scope.concat([s]);
+        node.childNodes.forEach(c => build(c, sc, out));
+      });
+      return;
+    }
+    const el = document.createElementNS(node.namespaceURI, tag);
+    for (const at of node.attributes) {
+      const n = at.name;
+      if (n.startsWith('hint-')) continue;
+      if (/^on[a-zA-Z]+$/.test(n)) {
+        const fn = interp(at.value, scope);
+        if (typeof fn !== 'function') continue;
+        const ev = n.slice(2).toLowerCase();
+        if (ev === 'click') el.onclick = fn;
+        else if (ev === 'change') { if (tag === 'select') el.onchange = fn; else el.oninput = fn; }
+        else el['on' + ev] = fn;
+        continue;
+      }
+      const v = interp(at.value, scope);
+      if (v === false || v == null) continue;
+      el.setAttribute(n, str(v));
+    }
+    if (tag === 'input' && node.hasAttribute('value')) el.value = str(interp(node.getAttribute('value'), scope));
+    const kids = [];
+    node.childNodes.forEach(c => build(c, scope, kids));
+    kids.forEach(k => el.appendChild(k));
+    out.push(el);
+  }
+
+  function morph(a, b) {
+    if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName) { a.replaceWith(b); return; }
+    if (a.nodeType === 3) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+    if (a.nodeType !== 1) return;
+    for (const at of Array.from(a.attributes)) if (!b.hasAttribute(at.name)) a.removeAttribute(at.name);
+    for (const at of Array.from(b.attributes)) if (a.getAttribute(at.name) !== at.value) a.setAttribute(at.name, at.value);
+    a.onclick = b.onclick; a.oninput = b.oninput; a.onchange = b.onchange;
+    if (a.localName === 'input' && a.value !== b.value) a.value = b.value;
+    morphKids(a, b);
+  }
+  function morphKids(a, b) {
+    const ac = Array.from(a.childNodes), bc = Array.from(b.childNodes);
+    for (let i = 0; i < bc.length; i++) { if (i < ac.length) morph(ac[i], bc[i]); else a.appendChild(bc[i]); }
+    for (let i = bc.length; i < ac.length; i++) ac[i].remove();
+  }
+
+  const DC = {
+    comp: null, tpl: null, mount: null, pending: false, lastView: '',
+    schedule() { if (this.pending) return; this.pending = true; Promise.resolve().then(() => { this.pending = false; this.render(); }); },
+    render() {
+      const vals = this.comp.renderVals();
+      const out = [];
+      this.tpl.childNodes.forEach(c => build(c, [vals], out));
+      const frag = document.createElement('div');
+      out.forEach(n => frag.appendChild(n));
+      morphKids(this.mount, frag);
+      const view = [vals.isPlan, vals.isRecetas, vals.isCompras, vals.isPerfil].join();
+      if (view !== this.lastView) { const sc = document.getElementById('scroller'); if (sc && this.lastView) sc.scrollTop = 0; this.lastView = view; }
+    },
+    start(Comp, props) {
+      this.tpl = document.getElementById('tpl').content;
+      this.mount = document.getElementById('app');
+      this.comp = new Comp(props || {});
+      this.render();
+      if (this.comp.componentDidMount) this.comp.componentDidMount();
+    }
+  };
+  window.DC = DC;
+})();
+
+</script>
+<script>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const FD = {
+      arroz:['Arroz blanco',358,6.6,79,0.6,{y:2.6,ck:'hervido',cat:'carb'}],
+      arrozi:['Arroz integral',362,7.5,76,2.7,{y:2.5,ck:'hervido',cat:'carb'}],
+      fideos:['Fideos secos',371,13,75,1.5,{y:2.3,ck:'hervidos',cat:'carb'}],
+      quinoa:['Quinoa',368,14,64,6,{y:2.7,ck:'hervida',cat:'carb'}],
+      avena:['Avena',389,16.9,66,6.9,{cat:'carb'}],
+      lentejas:['Lentejas secas',352,24.6,63,1.1,{y:2.5,ck:'cocidas',cat:'carb'}],
+      pan:['Pan integral de molde',250,10,43,3.5,{cat:'carb',u:['rebanada',30]}],
+      panf:['Pan francés',270,9,55,1.5,{cat:'carb'}],
+      panh:['Pan de hamburguesa',280,9,50,4.5,{cat:'carb',u:['pan',60,1],max:180}],
+      rapi:['Rapiditas (tortilla de trigo)',300,8,50,7,{cat:'carb',u:['tortilla',42,1],max:252}],
+      galle:['Galletas de arroz',387,8,81,3,{cat:'carb',u:['galleta',9]}],
+      granola:['Granola',450,10,64,17,{cat:'carb'}],
+      panr:['Pan rallado',395,13,72,5.3,{cat:'carb',max:60}],
+      papa:['Papa',77,2,17,0.1,{y:1,ck:'hervida',cat:'fv',max:700}],
+      papah:['Papa para horno',77,2,17,0.1,{y:0.75,ck:'al horno',cat:'fv',max:700}],
+      batata:['Batata para horno',86,1.6,20,0.1,{y:0.8,ck:'al horno',cat:'fv',max:700}],
+      jugo:['Jugo de naranja exprimido',45,0.7,10.4,0.2,{cat:'fv',ml:1,max:500}],
+      choclo:['Choclo en granos (lata)',80,2.6,18,1.2,{cat:'fv',max:150}],
+      banana:['Banana',89,1.1,23,0.3,{cat:'fv',u:['banana',120],max:300}],
+      manzana:['Manzana',52,0.3,14,0.2,{cat:'fv',u:['manzana',180],max:400}],
+      frutos:['Frutos rojos (congelados)',50,0.7,12,0.3,{cat:'fv'}],
+      miel:['Miel',304,0.3,82,0,{cat:'otros',u:['cda',21],max:40}],
+      ddl:['Dulce de leche',315,7,55,7.5,{cat:'otros',u:['cda',20],max:40}],
+      pollo:['Pechuga de pollo',120,22.5,0,2.6,{y:0.72,ck:'cocida',cat:'prot'}],
+      muslo:['Muslo de pollo sin piel',121,19.7,0,4.1,{y:0.75,ck:'cocido',cat:'prot'}],
+      carne:['Carne magra (nalga, cuadril)',135,22,0,5,{y:0.7,ck:'cocida',cat:'prot'}],
+      picada:['Carne picada especial',176,20,0,10,{y:0.75,ck:'cocida',cat:'prot'}],
+      cerdo:['Lomo de cerdo',143,21,0,6,{y:0.72,ck:'cocido',cat:'prot'}],
+      merluza:['Filet de merluza',90,18.3,0,1.3,{y:0.8,ck:'cocido',cat:'prot'}],
+      salmon:['Salmón',208,20,0,13,{y:0.8,ck:'cocido',cat:'prot',max:250}],
+      atun:['Atún al natural (escurrido)',116,26,0,1,{cat:'prot',u:['lata',120]}],
+      huevo:['Huevo',143,12.6,0.7,9.5,{cat:'prot',u:['huevo',50,1],max:250}],
+      clara:['Claras de huevo',52,11,0.7,0.2,{cat:'prot',u:['clara',33],max:300}],
+      jamon:['Jamón cocido',115,18,2,4,{cat:'prot',u:['feta',20],max:150}],
+      whey:['Proteína whey',400,78,8,6,{cat:'otros',u:['scoop',30],max:60}],
+      leche:['Leche descremada',35,3.4,5,0.1,{cat:'lac',ml:1,max:600}],
+      lechee:['Leche entera',61,3.2,4.8,3.3,{cat:'lac',ml:1,max:600}],
+      yogur:['Yogur griego natural descremado',59,10.3,3.6,0.4,{cat:'lac',max:500}],
+      cottage:['Queso cottage',98,11,3.4,4.3,{cat:'lac',max:400}],
+      ricota:['Ricota descremada',138,11.4,5.1,7.9,{cat:'lac',max:250}],
+      queso:['Queso de máquina (tybo)',330,25,1.3,25,{cat:'lac',u:['feta',20],max:80}],
+      mozza:['Mozzarella',280,22,3,20,{cat:'lac',max:150}],
+      rallado:['Queso rallado',420,35,3,29,{cat:'lac'}],
+      mani:['Mantequilla de maní',588,25,20,50,{cat:'grasa',u:['cda',16],max:50}],
+      aceite:['Aceite de oliva',884,0,0,100,{cat:'grasa',u:['cda',13],max:30}],
+      palta:['Palta',160,2,8.5,14.7,{cat:'fv',max:150}],
+      nueces:['Nueces',654,15,14,65,{cat:'grasa',max:40}],
+      almendras:['Almendras',579,21,22,50,{cat:'grasa',max:40}],
+      cacao:['Cacao amargo en polvo',228,19.6,58,13.7,{cat:'otros'}],
+      brocoli:['Brócoli',34,2.8,7,0.4,{y:0.9,ck:'al vapor',cat:'fv'}],
+      verdu:['Verduras para saltear (morrón, cebolla, zapallito)',30,1.2,6,0.3,{y:0.7,ck:'salteadas',cat:'fv'}],
+      ensalada:['Ensalada (lechuga, tomate, zanahoria)',20,1,4,0.2,{cat:'fv'}],
+      tomatef:['Tomate fresco',18,0.9,3.9,0.2,{cat:'fv'}],
+      espinaca:['Espinaca',23,2.9,3.6,0.4,{y:0.3,ck:'cocida',cat:'fv'}],
+      cebolla:['Cebolla',40,1.1,9,0.1,{y:0.6,ck:'rehogada',cat:'fv'}],
+      tomate:['Tomate triturado',32,1.6,7,0.2,{y:0.8,ck:'reducido',cat:'fv'}]
+    };
+    this.FOODS = {};
+    for (const id in FD) { const a = FD[id]; this.FOODS[id] = Object.assign({ id: id, n: a[0], k: a[1], p: a[2], c: a[3], f: a[4] }, a[5]); }
+    const rec = (id, n, cats, goal, min, ings, steps, tags) => ({ id, n, cats, goal, min, steps, tags: tags || [], ings: ings.map(x => ({ f: x[0], a: x[1], g: x[2], alts: x[3] || [] })) });
+    this.R = [
+      rec('d1','Avena cocida con banana y maní','d','ambos',10,[['avena',60,'C'],['leche',250,'X',[['lechee',250]]],['whey',30,'P',[['clara',150],['yogur',200]]],['banana',120,'C',[['frutos',150],['manzana',180]]],['mani',15,'F',[['nueces',15],['almendras',15]]]],['Cociná la avena con la leche a fuego bajo 4 a 5 minutos, revolviendo.','Fuera del fuego sumá la proteína y mezclá. Si usás claras, agregalas al final y cociná 1 a 2 minutos más revolviendo.','Coroná con la fruta en rodajas y la mantequilla de maní.']),
+      rec('d2','Huevos revueltos con tostadas y palta','d','ambos',10,[['huevo',150,'P'],['clara',66,'P',[['jamon',40]]],['pan',60,'C',[['panf',60],['galle',36]]],['palta',50,'F',[['queso',20]]],['tomatef',80,'X'],['jugo',250,'C',[['banana',120]]]],['Batí huevos y claras con sal y pimienta.','Cociná en sartén antiadherente a fuego medio-bajo, moviendo, hasta que cuajen cremosos.','Tostá el pan, untá la palta pisada y serví con el tomate en rodajas.']),
+      rec('d3','Panqueques de avena y banana','d','ambos',15,[['avena',50,'C'],['banana',100,'C'],['huevo',100,'P'],['clara',66,'P',[['whey',20]]],['miel',15,'C',[['ddl',20],['frutos',100]]],['mani',10,'F',[['nueces',10]]]],['Licuá avena, banana, huevos y claras hasta tener una mezcla lisa.','Cociná porciones en sartén antiadherente apenas aceitada, 1 a 2 minutos por lado.','Serví con la miel (o dulce de leche) y la mantequilla de maní.']),
+      rec('d4','Overnight oats con yogur y frutos rojos','d','ambos',5,[['avena',60,'C'],['yogur',170,'P',[['cottage',170]]],['leche',120,'X',[['lechee',120]]],['frutos',100,'X',[['banana',100]]],['miel',10,'C'],['nueces',15,'F',[['almendras',15],['mani',15]]]],['En un frasco mezclá avena, yogur, leche y miel.','Sumá la fruta, tapá y dejalo en la heladera toda la noche.','A la mañana agregá los frutos secos picados.'],['Sin cocinar']),
+      rec('d5','Yogur con granola y banana','ds','ambos',3,[['yogur',250,'P',[['cottage',200]]],['granola',50,'C',[['avena',50]]],['banana',100,'C',[['frutos',120],['manzana',150]]],['almendras',15,'F',[['nueces',15]]]],['Serví el yogur en un bowl.','Sumá la granola, la fruta cortada y las almendras.'],['Sin cocinar']),
+      rec('d6','Tostado de jamón y queso con licuado','d','ambos',10,[['pan',60,'C',[['panf',60]]],['jamon',60,'P'],['queso',30,'F'],['leche',300,'P',[['lechee',300]]],['banana',120,'C',[['frutos',150]]]],['Armá el tostado con el jamón y el queso y llevalo a la sandwichera o sartén hasta que dore.','Licuá la leche con la fruta (y hielo si querés).']),
+      rec('d7','Batido hipercalórico casero','ds','volumen',5,[['lechee',350,'X'],['whey',30,'P',[['yogur',200]]],['avena',50,'C'],['banana',120,'C'],['mani',20,'F'],['miel',15,'C',[['ddl',20]]]],['Poné todo en la licuadora.','Licuá 40 a 60 segundos hasta que la avena quede fina. Si es mucho, tomalo en dos partes.'],['Ideal volumen']),
+      rec('d8','Tostadas con ricota, miel y nueces','ds','ambos',5,[['pan',60,'C',[['panf',60],['galle',36]]],['ricota',100,'P',[['cottage',120]]],['miel',15,'C',[['ddl',20]]],['nueces',15,'F'],['leche',200,'X',[['lechee',200]]]],['Tostá el pan.','Untá la ricota, sumá la miel y las nueces picadas.','Acompañá con un café con leche.']),
+      rec('d9','Omelette de espinaca y queso con tostadas','d','ambos',12,[['huevo',150,'P'],['clara',100,'P'],['espinaca',100,'X'],['queso',20,'F',[['mozza',30]]],['pan',60,'C',[['panf',60]]],['jugo',250,'C',[['banana',120]]]],['Saltá la espinaca 1 a 2 minutos hasta que se reduzca.','Batí huevos y claras, volcá sobre la espinaca y cociná tapado a fuego bajo.','Sumá el queso, doblá y serví con las tostadas.']),
+      rec('d10','Bowl de cottage con frutos rojos y granola','ds','ambos',3,[['cottage',200,'P',[['yogur',220]]],['frutos',100,'X',[['banana',100]]],['granola',30,'C',[['avena',30]]],['miel',10,'C'],['almendras',10,'F']],['Serví el cottage y sumá la fruta, la granola, la miel y las almendras.'],['Sin cocinar']),
+      rec('s1','Licuado de proteína con banana','s','ambos',3,[['whey',30,'P',[['yogur',200]]],['leche',300,'X',[['lechee',300]]],['banana',120,'C',[['frutos',150],['avena',30]]],['mani',10,'F',[['almendras',10]]]],['Licuá todo 30 segundos. Ideal después de entrenar.'],['Post entreno']),
+      rec('s2','Yogur griego con frutos rojos y miel','s','def',2,[['yogur',200,'P',[['cottage',180]]],['frutos',100,'X'],['miel',10,'C',[['granola',20]]],['granola',30,'C',[['avena',30]]],['nueces',10,'F',[['almendras',10]]]],['Mezclá el yogur con la fruta, la miel y los frutos secos picados.'],['Sin cocinar']),
+      rec('s3','Sándwich de maní y banana con leche','s','volumen',5,[['pan',60,'C'],['mani',25,'F'],['banana',100,'C'],['leche',250,'P',[['lechee',250]]]],['Untá el pan con la mantequilla de maní y sumá la banana en rodajas.','Acompañá con el vaso de leche.'],['Ideal volumen']),
+      rec('s4','Yogur, fruta y frutos secos','s','ambos',2,[['yogur',170,'P',[['cottage',170]]],['almendras',20,'F',[['nueces',20]]],['manzana',180,'C',[['banana',120]]],['granola',30,'C',[['avena',30]]]],['Yogur en un bowl, la fruta picada y los frutos secos arriba.'],['Sin cocinar']),
+      rec('s5','Huevos duros con fruta y galletas de arroz','s','def',12,[['huevo',100,'P'],['manzana',180,'C',[['banana',120]]],['galle',18,'C']],['Hervé los huevos 9 a 10 minutos y pasalos por agua fría.','Acompañá con la fruta y las galletas.']),
+      rec('s6','Bolitas proteicas de avena y maní','s','ambos',15,[['avena',50,'C'],['mani',20,'F'],['miel',15,'C',[['ddl',20]]],['whey',25,'P']],['Mezclá todo con 1 o 2 cucharadas de agua o leche hasta formar una masa.','Armá bolitas y llevalas 30 minutos a la heladera. Duran 5 días: hacé una tanda.'],['Meal prep']),
+      rec('s7','Wrap de jamón y queso','s','ambos',5,[['rapi',42,'C'],['jamon',60,'P',[['pollo',80]]],['queso',20,'F'],['ensalada',40,'X'],['jugo',200,'C',[['banana',120]]]],['Calentá la tortilla 20 segundos en sartén.','Rellená con jamón (o pollo ya cocido), queso y lechuga, y enrollá.']),
+      rec('s8','Tostadas con atún y tomate','s','def',5,[['pan',60,'C',[['galle',36]]],['atun',100,'P',[['huevo',100]]],['aceite',5,'F',[['palta',40]]],['tomatef',60,'X'],['jugo',200,'C',[['banana',120]]]],['Mezclá el atún con el aceite, sal y limón.','Servilo sobre las tostadas con el tomate.']),
+      rec('s9','Mousse de yogur, cacao y banana','s','ambos',5,[['yogur',200,'P'],['cacao',10,'X'],['banana',100,'C'],['mani',10,'F']],['Mezclá el yogur con el cacao (y edulcorante si querés).','Sumá la banana en rodajas y la mantequilla de maní.'],['Sin cocinar']),
+      rec('p1','Pollo con arroz y brócoli','p','ambos',25,[['pollo',170,'P',[['muslo',180],['cerdo',170],['carne',170],['merluza',220]]],['arroz',80,'C',[['arrozi',80],['fideos',80],['quinoa',80],['papa',300],['batata',300]]],['brocoli',150,'X',[['verdu',200],['ensalada',150]]],['aceite',10,'F',[['palta',60]]]],['Cociná la guarnición: arroz o fideos hervidos (arroz con el doble de agua, 15 a 18 minutos), o papa o batata al horno.','Hacé la proteína a la plancha 5 a 6 minutos por lado con sal, pimentón y ajo en polvo.','Cociná el brócoli al vapor 5 minutos (o la verdura elegida).','Serví y rociá el aceite de oliva en crudo.'],['Meal prep']),
+      rec('p2','Milanesas de pollo al horno con puré','p','ambos',40,[['pollo',180,'P',[['carne',180]]],['huevo',50,'X'],['panr',30,'C'],['papa',300,'C',[['batata',300]]],['leche',50,'X'],['aceite',10,'F'],['ensalada',100,'X']],['Cortá la carne en filetes finos, pasalos por huevo batido condimentado y después por pan rallado.','Horneá en placa apenas aceitada a 200 °C, 10 a 12 minutos por lado.','Hervé la papa pelada 20 minutos y hacé un puré con la leche y sal.','Serví con ensalada y el resto del aceite.']),
+      rec('p3','Fideos con boloñesa','p','ambos',30,[['fideos',100,'C'],['picada',150,'P',[['pollo',150],['lentejas',70]]],['tomate',200,'X'],['cebolla',60,'X'],['rallado',10,'X'],['aceite',5,'F']],['Rehogá la cebolla picada en el aceite 5 minutos.','Sumá la carne y dorala bien, desgranándola.','Agregá el tomate, sal y orégano y cociná 15 minutos a fuego bajo.','Hervé los fideos al dente y serví con la salsa y el queso rallado.']),
+      rec('p4','Guiso de lentejas con carne','p','ambos',50,[['lentejas',80,'C'],['carne',120,'P',[['cerdo',120],['pollo',130]]],['papa',150,'C',[['batata',150]]],['verdu',150,'X'],['tomate',100,'X'],['aceite',10,'F']],['Rehogá las verduras picadas en el aceite.','Sumá la carne en cubos y dorala.','Agregá las lentejas, la papa en cubos, el tomate, pimentón y agua o caldo hasta cubrir.','Cociná 35 a 40 minutos a fuego bajo. Rinde para varias porciones: multiplicá los pesos.'],['Meal prep']),
+      rec('p5','Salmón con batata al horno y ensalada','p','ambos',35,[['salmon',150,'P',[['merluza',220],['pollo',170]]],['batata',300,'C',[['papah',300],['arroz',80]]],['ensalada',150,'X'],['aceite',5,'F',[['palta',40]]]],['Cortá la batata en bastones y horneá 30 minutos a 200 °C.','Cociná el pescado en sartén 4 minutos por lado (si tiene piel, empezá por ese lado).','Serví con la ensalada aliñada con el aceite y limón.']),
+      rec('p6','Merluza al horno con papas','p','def',35,[['merluza',220,'P',[['salmon',150],['pollo',170]]],['papah',300,'C',[['batata',300]]],['ensalada',120,'X'],['aceite',10,'F']],['Cortá las papas en rodajas finas y horneá 20 minutos a 200 °C con la mitad del aceite.','Poné la merluza encima con limón, ajo y perejil y horneá 12 a 15 minutos más.','Serví con ensalada y el resto del aceite.']),
+      rec('p7','Wok de cerdo con arroz y verduras','p','ambos',25,[['cerdo',170,'P',[['pollo',170],['carne',170]]],['arroz',80,'C',[['arrozi',80],['fideos',80]]],['verdu',200,'X'],['aceite',10,'F']],['Hervé el arroz.','Cortá la carne en tiras y saltéala a fuego fuerte en el wok con el aceite.','Sumá las verduras en juliana 3 a 4 minutos, que queden crocantes.','Condimentá con salsa de soja, jengibre y ajo y mezclá con el arroz.']),
+      rec('p8','Hamburguesas caseras con papas al horno','p','volumen',35,[['picada',180,'P',[['pollo',180]]],['panh',60,'C'],['papah',250,'C',[['batata',250]]],['queso',20,'F',[['palta',50]]],['ensalada',60,'X']],['Hacé las papas en bastones al horno a 200 °C, 30 minutos.','Formá la hamburguesa con la carne, sal y pimienta, sin apretarla de más.','Plancha 3 a 4 minutos por lado; el queso va al final para que se derrita.','Armá con el pan, lechuga y tomate.'],['Ideal volumen']),
+      rec('p9','Fajitas de pollo','p','ambos',20,[['pollo',170,'P',[['carne',170],['cerdo',170]]],['rapi',84,'C'],['verdu',150,'X'],['palta',50,'F',[['queso',25]]]],['Cortá la carne y las verduras en tiras.','Saltealas a fuego fuerte con comino, pimentón y sal.','Rellená las tortillas calientes y sumá la palta.']),
+      rec('p10','Bowl de quinoa con pollo y palta','p','ambos',25,[['quinoa',70,'C',[['arroz',70],['arrozi',70]]],['pollo',150,'P',[['atun',130],['huevo',150]]],['palta',60,'F'],['ensalada',100,'X'],['choclo',60,'C']],['Lavá la quinoa y hervila 15 minutos.','Cociná el pollo a la plancha y cortalo en tiras.','Armá el bowl con la quinoa, la ensalada, el choclo, el pollo y la palta.'],['Meal prep']),
+      rec('p11','Arroz con pollo','p','ambos',40,[['arroz',90,'C'],['muslo',180,'P',[['pollo',170]]],['verdu',150,'X'],['tomate',100,'X'],['aceite',10,'F']],['Dorá el pollo en trozos con el aceite y retiralo.','Rehogá las verduras, sumá el arroz y nacaralo 1 minuto.','Agregá el tomate, el pollo, pimentón y el doble de agua que de arroz. Cociná tapado 18 minutos.'],['Meal prep']),
+      rec('p12','Bife de cuadril con puré de batata','p','ambos',25,[['carne',180,'P',[['cerdo',180]]],['batata',300,'C',[['papa',300]]],['ensalada',100,'X'],['aceite',10,'F']],['Horneá la batata entera 40 minutos a 200 °C (o hervila) y pisala con sal.','Bife a la plancha bien caliente, 3 a 4 minutos por lado.','Serví con ensalada y el aceite.']),
+      rec('p13','Pizza casera en tortillas','p','volumen',15,[['rapi',84,'C'],['tomate',80,'X'],['mozza',80,'F'],['jamon',60,'P',[['pollo',80]]]],['Poné las tortillas en una placa y untá el tomate con orégano.','Sumá la mozzarella y el jamón (o pollo ya cocido).','Horno fuerte 8 a 10 minutos hasta que el queso burbujee.'],['Ideal volumen']),
+      rec('p14','Tortilla de papas al horno','p','ambos',40,[['huevo',150,'P'],['clara',100,'P'],['papa',250,'C'],['cebolla',60,'X'],['aceite',10,'F']],['Hervé la papa en cubos 10 minutos y rehogá la cebolla con el aceite.','Mezclá con los huevos y claras batidos, sal y pimienta.','Horneá en molde a 180 °C, 20 a 25 minutos.']),
+      rec('p15','Ensalada completa con atún y huevo','p','def',20,[['atun',120,'P',[['pollo',150]]],['huevo',100,'P'],['papa',200,'C'],['choclo',60,'C'],['ensalada',200,'X'],['aceite',10,'F']],['Hervé la papa en cubos y los huevos (10 minutos).','Mezclá todo con la ensalada y aliñá con el aceite, sal y limón.']),
+      rec('p16','Fideos con pollo y verduras','p','ambos',25,[['fideos',100,'C'],['pollo',150,'P',[['cerdo',150]]],['verdu',150,'X'],['rallado',10,'X'],['aceite',10,'F']],['Hervé los fideos al dente.','Salteá el pollo en cubos con el aceite y sumá las verduras.','Mezclá con los fideos y terminá con el queso rallado.'])
+    ];
+    this.RB = {}; this.R.forEach(r => { this.RB[r.id] = r; });
+    this.GOALS = {
+      volumen: { n: 'Volumen limpio', d: '+350 kcal, poca grasa', add: 350, pk: 2.0, fk: 0.9, rate: [0.25, 0.5] },
+      peso: { n: 'Aumento de peso', d: '+600 kcal, más rápido', add: 600, pk: 1.8, fk: 1.0, rate: [0.5, 0.75] },
+      mant: { n: 'Mantenimiento', d: 'Recomposición o pausa', add: 0, pk: 1.8, fk: 0.9, rate: [-0.15, 0.15] },
+      def: { n: 'Definición', d: '−20 %, cuidando el músculo', mult: 0.8, pk: 2.3, fk: 0.8, rate: [-1, -0.5] }
+    };
+    this.SLOTS = {
+      3: [['Desayuno','d',30],['Almuerzo','p',40],['Cena','p',30]],
+      4: [['Desayuno','d',25],['Almuerzo','p',32],['Merienda','m',18],['Cena','p',25]],
+      5: [['Desayuno','d',22],['Almuerzo','p',28],['Merienda','m',15],['Cena','p',25],['Snack','s',10]],
+      6: [['Desayuno','d',20],['Media mañana','s',10],['Almuerzo','p',25],['Merienda','m',15],['Cena','p',22],['Antes de dormir','s',8]]
+    };
+    this.EXCL = { whey: ['Sin whey',['whey']], pescado: ['Sin pescado',['merluza','salmon','atun']], cerdo: ['Sin cerdo',['cerdo']], vacuna: ['Sin carne vacuna',['carne','picada']], huevo: ['Sin huevo',['huevo','clara']], lacteos: ['Sin lácteos',['leche','lechee','yogur','cottage','ricota','queso','mozza','rallado']] };
+    this.ACTS = [[1.2,'Sedentario, sin entrenar'],[1.375,'Liviano, entreno 1 a 3 días'],[1.55,'Moderado, entreno 3 a 5 días'],[1.725,'Alto, entreno 6 a 7 días'],[1.9,'Muy alto, doble turno o trabajo físico']];
+    this.KEY = 'masa-design-app-v2';
+    const base = { prof: { sex: 'm', age: 23, h: 201, w: 93, act: 1.725, goal: 'volumen', meals: 4, adj: 0, excl: [], v: 2 }, diary: {}, favs: [], log: [], chk: {}, shopDays: 1 };
+    let saved = null;
+    try { saved = JSON.parse(window.localStorage.getItem(this.KEY) || 'null'); } catch (e) { saved = null; }
+    const st = Object.assign({}, base, saved || {});
+    st.prof = Object.assign({}, base.prof, (saved && saved.prof) || {});
+    if (saved && saved.prof && saved.prof.v !== 2) st.prof = Object.assign({}, st.prof, { act: 1.725, meals: 4, v: 2 });
+    const today = this.ds(new Date()), cutoff = this.ds(new Date(Date.now() - 60 * 864e5)), diary = {};
+    Object.keys(st.diary || {}).forEach(d => { if (d >= cutoff) diary[d] = st.diary[d]; });
+    diary[today] = diary[today] ? Object.assign({}, diary[today], { plan: this.fixPlan(st.prof, diary[today].plan) }) : { plan: this.genDay(st.prof), eaten: {}, extra: [], done: false };
+    st.diary = diary;
+    this.state = Object.assign(st, { sel: today, view: 'plan', sheet: null, add: null, rf: 'all', q: '', toast: '', lw: st.prof.w });
+  }
+
+  /* ---------- motor ---------- */
+  targets(P) {
+    const G = this.GOALS[P.goal];
+    const bmr = 10 * P.w + 6.25 * P.h - 5 * P.age + (P.sex === 'm' ? 5 : -161);
+    const tdee = bmr * P.act;
+    let k = (G.mult ? tdee * G.mult : tdee + G.add) + P.adj; k = Math.round(k / 10) * 10;
+    const p = Math.round(P.w * G.pk);
+    const f = Math.max(Math.round(P.w * G.fk), Math.round(k * 0.2 / 9));
+    const c = Math.max(60, Math.round((k - p * 4 - f * 9) / 4));
+    return { bmr, tdee, k, p, c, f };
+  }
+  slots(P) { return this.SLOTS[P.meals] || this.SLOTS[5]; }
+  slotT(P, i) { const T = this.targets(P), pc = this.slots(P)[i][2] / 100; return { k: T.k * pc, p: T.p * pc, c: T.c * pc, f: T.f * pc }; }
+  exSet(P) { const s = new Set(); P.excl.forEach(k => { if (this.EXCL[k]) this.EXCL[k][1].forEach(f => s.add(f)); }); return s; }
+  resolve(r, sw, P) {
+    const ex = this.exSet(P), out = [];
+    for (let i = 0; i < r.ings.length; i++) {
+      const ing = r.ings[i], opts = [[ing.f, ing.a]].concat(ing.alts);
+      let pick = (sw && sw[i] != null) ? sw[i] : 0; if (pick >= opts.length) pick = 0;
+      if (ex.has(opts[pick][0])) pick = opts.findIndex(o => !ex.has(o[0]));
+      if (pick < 0) { if (ing.g === 'X') continue; return null; }
+      out.push({ i, f: opts[pick][0], base: opts[pick][1], g: ing.g, pick, opts });
+    }
+    return out;
+  }
+  fit(items, T, lo, hi) {
+    const M = ['k','p','c','f'], W = { k: 3, p: 2.5, c: 1, f: 1 };
+    const groups = ['P','C','F'].filter(g => items.some(i => i.g === g));
+    const fixed = { k: 0, p: 0, c: 0, f: 0 }, A = {};
+    groups.forEach(g => { A[g] = { k: 0, p: 0, c: 0, f: 0 }; });
+    items.forEach(i => { const F = this.FOODS[i.f], t = i.g === 'X' ? fixed : A[i.g]; M.forEach(m => { t[m] += F[m] * i.base / 100; }); });
+    const hiG = {}, s = {};
+    groups.forEach(g => { let h = hi; items.filter(i => i.g === g).forEach(i => { const mx = this.FOODS[i.f].max; if (mx) h = Math.min(h, mx / i.base); }); hiG[g] = Math.max(h, lo); s[g] = 1; });
+    const w = {}; M.forEach(m => { w[m] = W[m] / Math.pow(Math.max(T[m], m === 'k' ? 100 : 6), 2); });
+    for (let it = 0; it < 80; it++) groups.forEach(g => {
+      let num = 0, den = 0;
+      M.forEach(m => { let r = fixed[m] - T[m]; groups.forEach(h => { if (h !== g) r += A[h][m] * s[h]; }); num += w[m] * A[g][m] * r; den += w[m] * A[g][m] * A[g][m]; });
+      if (den > 0) s[g] = Math.min(hiG[g], Math.max(lo, -num / den));
+    });
+    return items.map(i => Object.assign({}, i, { raw: i.g === 'X' ? i.base : i.base * s[i.g] }));
+  }
+  roundAmt(F, g) {
+    if (F.u && F.u[2]) { const n = Math.max(1, Math.round(g / F.u[1])); return n * F.u[1]; }
+    const st = g < 15 ? 1 : g < 100 ? 5 : 10; return Math.max(st, Math.round(g / st) * st);
+  }
+  build(r, sw, T, small, P) {
+    const items = this.resolve(r, sw, P); if (!items) return null;
+    const fitted = this.fit(items, T, small ? 0.3 : 0.4, small ? 4 : 4.2);
+    const tot = { k: 0, p: 0, c: 0, f: 0 };
+    fitted.forEach(it => { const F = this.FOODS[it.f]; it.gr = this.roundAmt(F, it.raw); for (const m in tot) tot[m] += F[m] * it.gr / 100; it.cooked = F.y ? Math.round(it.gr * F.y / 5) * 5 : null; });
+    return { r, items: fitted, tot };
+  }
+  plural(n, q) { return q > 1 ? (n === 'pan' ? 'panes' : n + 's') : n; }
+  half(q) { const w = Math.floor(q), h = q - w >= 0.5; return ((w || '') + (h ? '½' : '')) || '½'; }
+  amtTxt(F, g) {
+    const unit = F.ml ? 'ml' : 'g';
+    if (F.u && F.u[2]) { const n = Math.round(g / F.u[1]); return { main: n + ' ' + this.plural(F.u[0], n), sub: g + ' ' + unit }; }
+    let sub = ''; if (F.u) { const q = Math.round(g / F.u[1] * 2) / 2; if (q >= 0.5) sub = '≈ ' + this.half(q) + ' ' + this.plural(F.u[0], q); }
+    return { main: g + ' ' + unit, sub };
+  }
+  catOk(r, c) { return c === 'm' ? /[ds]/.test(r.cats) : r.cats.indexOf(c) >= 0; }
+  goalOk(r, P) { return P.goal === 'def' ? r.goal !== 'volumen' : true; }
+  cands(P, c, avoid) { return this.R.filter(r => this.catOk(r, c) && this.goalOk(r, P) && this.resolve(r, {}, P) && avoid.indexOf(r.id) < 0); }
+  fits(r, P, i) { const T = this.slotT(P, i), m = this.build(r, {}, T, this.slots(P)[i][1] === 's', P); return m && Math.abs(m.tot.k - T.k) / T.k < 0.1 && m.tot.p >= T.p * 0.85; }
+  pick(P, c, avoid, i) {
+    let l = this.cands(P, c, avoid || []); if (!l.length) l = this.cands(P, c, []);
+    if (i != null) { const good = l.filter(r => this.fits(r, P, i)); if (good.length) l = good; }
+    return l.length ? l[Math.floor(Math.random() * l.length)].id : null;
+  }
+  genDay(P) { const used = []; return this.slots(P).map((sl, i) => { const id = this.pick(P, sl[1], used, i); used.push(id); return { rid: id, sw: {} }; }); }
+  fixPlan(P, plan) {
+    const sl = this.slots(P);
+    if (!plan || plan.length !== sl.length) return this.genDay(P);
+    const used = plan.map(p => p.rid);
+    return plan.map((p, i) => {
+      const r = this.RB[p.rid];
+      if (!r || !this.catOk(r, sl[i][1]) || !this.goalOk(r, P) || !this.resolve(r, p.sw, P)) { const id = this.pick(P, sl[i][1], used, i); used.push(id); return { rid: id, sw: {} }; }
+      return p;
+    });
+  }
+  day(P, plan) { return plan.map((p, i) => p.rid ? this.build(this.RB[p.rid], p.sw, this.slotT(P, i), this.slots(P)[i][1] === 's', P) : null); }
+
+
+  /* ---------- estado ---------- */
+  ds(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  fdate(s, o) { return new Date(s + 'T12:00').toLocaleDateString('es-AR', o); }
+  upd(patch) {
+    const s = Object.assign({}, this.state, patch);
+    this.setState(patch);
+    try { window.localStorage.setItem(this.KEY, JSON.stringify({ prof: s.prof, diary: s.diary, favs: s.favs, log: s.log, chk: s.chk, shopDays: s.shopDays })); } catch (e) {}
+  }
+  newEntry(P) { return { plan: this.genDay(P), eaten: {}, extra: [], done: false }; }
+  setEntry(date, ch, more) {
+    const diary = Object.assign({}, this.state.diary);
+    diary[date] = Object.assign({}, diary[date] || this.newEntry(this.state.prof), ch);
+    this.upd(Object.assign({ diary }, more || {}));
+  }
+  setProf(ch, more) {
+    const P = Object.assign({}, this.state.prof, ch), today = this.ds(new Date()), diary = {};
+    Object.keys(this.state.diary).forEach(d => {
+      const e = this.state.diary[d];
+      diary[d] = d >= today && !e.done ? Object.assign({}, e, { plan: this.fixPlan(P, e.plan) }) : e;
+    });
+    this.upd(Object.assign({ prof: P, diary }, more || {}));
+  }
+  selDay(d) {
+    if (!this.state.diary[d]) { const diary = Object.assign({}, this.state.diary); diary[d] = this.newEntry(this.state.prof); this.upd({ diary, sel: d }); }
+    else this.setState({ sel: d });
+  }
+  say(t) { this.setState({ toast: t }); clearTimeout(this._tt); this._tt = setTimeout(() => this.setState({ toast: '' }), 1800); }
+  componentWillUnmount() { clearTimeout(this._tt); }
+  pill(on) { const a = this.props.accent ?? '#7C93FF'; return { bd: on ? a : '#344054', bg: on ? a : 'transparent', fg: on ? '#0E1013' : '#F2F4F7' }; }
+  num(v) { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; }
+  arcPt(t, r) {
+    const cx = 165, cy = 300, R = 230, th = Math.asin(141 / R), ph = -th + 2 * th * Math.max(0, Math.min(1, t));
+    return [cx + (R + (r || 0)) * Math.sin(ph), cy - (R + (r || 0)) * Math.cos(ph)];
+  }
+
+  renderVals() {
+    const accent = this.props.accent ?? '#7C93FF';
+    const S = this.state, P = S.prof, T = this.targets(P), sl = this.slots(P);
+    const today = this.ds(new Date()), sel = S.sel;
+    const E = S.diary[sel] || this.newEntry(P);
+    const D = this.day(P, E.plan);
+    const N = v => Math.round(v).toLocaleString('es-AR');
+    const fnum = (v, d) => v.toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d });
+    const short = n => n.split(' (')[0];
+    const ex = this.exSet(P);
+
+    /* consumido */
+    const sumDay = (e, dd) => {
+      const t = { k: 0, p: 0, c: 0, f: 0 };
+      (dd || this.day(P, e.plan)).forEach((m, i) => { const x = e.eaten[i]; if (!x) return; const src = typeof x === 'object' ? x : m ? m.tot : null; if (src) for (const k in t) t[k] += src[k]; });
+      e.extra.forEach(x => { t.k += x.k; t.p += x.p; t.c += x.c; t.f += x.f; });
+      return t;
+    };
+    const eat = sumDay(E, D);
+    const plannedK = D.reduce((a, m) => a + (m ? m.tot.k : 0), 0);
+    const lo = Math.round(T.k * 0.9), hi = Math.round(T.k * 1.1), scale = T.k * 1.3;
+    const toT = v => v / scale;
+    const end = this.arcPt(toT(eat.k));
+    const tick = t => { const a = this.arcPt(t, -9), b = this.arcPt(t, 9); return { x1: a[0].toFixed(1), y1: a[1].toFixed(1), x2: b[0].toFixed(1), y2: b[1].toFixed(1) }; };
+    const tLo = tick(toT(lo)), tHi = tick(toT(hi));
+    const lLo = this.arcPt(toT(lo), -30), lHi = this.arcPt(toT(hi), -30);
+    const left = T.k - eat.k;
+    let status = left > 0 ? 'Te faltan ' + N(left) + ' kcal para tu objetivo' : 'Llegaste a tu objetivo de hoy';
+    if (eat.k > hi) status = 'Te pasaste ' + N(eat.k - T.k) + ' kcal del objetivo';
+    const bar = (v, t) => Math.min(100, t ? v / t * 100 : 0).toFixed(0);
+
+    /* semana */
+    const selD = new Date(sel + 'T12:00'), dow = (selD.getDay() + 6) % 7;
+    const mon = new Date(selD.getTime() - dow * 864e5);
+    const LET = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+    const week = LET.map((l, i) => {
+      const d = this.ds(new Date(mon.getTime() + i * 864e5)), e = S.diary[d], on = d === sel;
+      const any = e && (Object.keys(e.eaten).some(k => e.eaten[k]) || e.extra.length);
+      return { l, n: String(new Date(d + 'T12:00').getDate()), pick: () => this.selDay(d),
+        bg: on ? accent : 'transparent', fg: on ? '#0E1013' : d === today ? accent : '#F2F4F7', sub: on ? '#0E1013' : '#98A2B3',
+        dot: e && e.done ? '#2EC4B2' : any ? '#F5B23D' : '#344054', label: this.fdate(d, { weekday: 'long', day: 'numeric' }) };
+    });
+    const shiftWeek = n => () => this.selDay(this.ds(new Date(selD.getTime() + n * 7 * 864e5)));
+    let streak = 0; { let d = new Date(today + 'T12:00'); if (!(S.diary[today] && S.diary[today].done)) d = new Date(d.getTime() - 864e5); while (S.diary[this.ds(d)] && S.diary[this.ds(d)].done) { streak++; d = new Date(d.getTime() - 864e5); } }
+
+    /* comidas */
+    const meals = D.map((m, i) => {
+      const done = !!E.eaten[i];
+      const extras = E.extra.map((x, j) => [x, j]).filter(z => z[0].slot === i).map(z => ({ name: z[0].name, qty: z[0].qty, kcal: N(z[0].k),
+        del: () => this.setEntry(sel, { extra: E.extra.filter((_, j) => j !== z[1]) }) }));
+      const base = { slot: sl[i][0], extras, hasExtras: extras.length > 0,
+        add: () => this.setState({ add: { slot: i, tab: 'food', q: '', food: null, g: 100, name: '', k: '', p: '', c: '', f: '' } }) };
+      if (!m) return Object.assign(base, { name: 'Sin recetas compatibles con tus exclusiones', meta: '', ing: '', kcal: '0', has: false, ring: '#475467', fill: 'transparent', check: 'none', dim: '#F2F4F7', toggle: () => {}, open: () => {}, reroll: () => {} });
+      return Object.assign(base, {
+        has: true, name: m.r.n, kcal: N(m.tot.k),
+        meta: N(m.tot.k) + ' kcal   P ' + Math.round(m.tot.p) + '   C ' + Math.round(m.tot.c) + '   G ' + Math.round(m.tot.f),
+        ing: m.items.filter(it => it.g !== 'X').map(it => short(this.FOODS[it.f].n) + ' ' + this.amtTxt(this.FOODS[it.f], it.gr).main).join(', '),
+        ring: done ? accent : '#667085', fill: done ? accent : 'transparent', check: done ? '#0E1013' : 'none', dim: done ? '#98A2B3' : '#F2F4F7',
+        checkLabel: done ? 'Desmarcar ' + sl[i][0].toLowerCase() : 'Marcar ' + sl[i][0].toLowerCase() + ' como comida',
+        toggle: () => { const eaten = Object.assign({}, E.eaten); if (done) delete eaten[i]; else eaten[i] = { k: m.tot.k, p: m.tot.p, c: m.tot.c, f: m.tot.f }; this.setEntry(sel, { eaten }); if (!done) this.say(sl[i][0] + ' sumado: ' + N(m.tot.k) + ' kcal'); },
+        open: () => this.setState({ sheet: { mode: 'plan', slot: i, rid: E.plan[i].rid, sw: {} } }),
+        reroll: () => { const plan = E.plan.slice(); plan[i] = { rid: this.pick(P, sl[i][1], E.plan.map(p => p.rid), i), sw: {} }; const eaten = Object.assign({}, E.eaten); delete eaten[i]; this.setEntry(sel, { plan, eaten }, { chk: {} }); }
+      });
+    });
+
+    /* recetas */
+    const q = S.q.trim().toLowerCase();
+    const okSlots = r => sl.map((s, i) => [s, i]).filter(x => this.catOk(r, x[0][1]));
+    const rlist = this.R.filter(r => {
+      if (S.rf === 'fav' && S.favs.indexOf(r.id) < 0) return false;
+      if (['d', 'p', 's'].indexOf(S.rf) >= 0 && r.cats.indexOf(S.rf) < 0) return false;
+      if (q && !(r.n.toLowerCase().indexOf(q) >= 0 || r.ings.some(i => [i.f].concat(i.alts.map(a => a[0])).some(f => this.FOODS[f].n.toLowerCase().indexOf(q) >= 0)))) return false;
+      return true;
+    }).map(r => {
+      const o = okSlots(r); let k = '—', p = '—';
+      if (o.length) { const m = this.build(r, {}, this.slotT(P, o[0][1]), o[0][0][1] === 's', P); if (m) { k = N(m.tot.k); p = Math.round(m.tot.p); } }
+      const cat = r.cats.indexOf('p') >= 0 ? 'Almuerzo y cena' : r.cats === 's' ? 'Snack' : r.cats === 'ds' ? 'Desayuno, merienda o snack' : 'Desayuno y merienda';
+      const nv = r.ings.reduce((a, i) => a + i.alts.length, 0);
+      return { name: (S.favs.indexOf(r.id) >= 0 ? '★ ' : '') + r.n, kcal: k, p, meta: cat + ', ' + r.min + ' min' + (nv ? ', ' + nv + ' variantes' : ''),
+        open: () => this.setState({ sheet: { mode: 'browse', slot: o.length ? o[0][1] : 0, rid: r.id, sw: {} } }) };
+    });
+    const rfilters = [['all', 'Todas'], ['d', 'Desayuno y merienda'], ['p', 'Almuerzo y cena'], ['s', 'Snacks'], ['fav', 'Favoritas']].map(x => Object.assign({ label: x[1], pick: () => this.setState({ rf: x[0] }) }, this.pill(S.rf === x[0])));
+
+    /* compras */
+    const SC = [['prot', 'Carnes, pescados y huevos'], ['lac', 'Lácteos'], ['carb', 'Cereales, panes y legumbres'], ['fv', 'Frutas y verduras'], ['grasa', 'Frutos secos y aceites'], ['otros', 'Despensa']];
+    const acc = {}; D.forEach(m => { if (m) m.items.forEach(it => { acc[it.f] = (acc[it.f] || 0) + it.gr; }); });
+    const fq = (F, g) => { const u = F.ml ? 'ml' : 'g'; let s2 = g >= 1000 ? (g / 1000).toLocaleString('es-AR', { maximumFractionDigits: 2 }) + (F.ml ? ' L' : ' kg') : Math.round(g) + ' ' + u; if (F.u && F.u[2]) { const n = Math.round(g / F.u[1]); s2 = n + ' ' + this.plural(F.u[0], n) + ', ' + s2; } return s2; };
+    let tItems = 0, tDone = 0; const lines = [];
+    const shop = SC.map(sc => ({ name: sc[1], items: Object.keys(acc).filter(f => this.FOODS[f].cat === sc[0]).map(f => {
+      const F = this.FOODS[f], on = !!S.chk[f], qty = fq(F, acc[f] * S.shopDays); tItems++; if (on) tDone++;
+      lines.push('- ' + F.n + ': ' + qty);
+      return { name: F.n, qty, toggle: () => { const chk = Object.assign({}, S.chk); chk[f] = !on; this.upd({ chk }); },
+        color: on ? '#667085' : '#F2F4F7', deco: on ? 'line-through' : 'none', box: on ? accent : '#667085', fill: on ? accent : 'transparent' };
+    }) })).filter(g => g.items.length);
+    const sdays = [1, 3, 5, 7].map(d => ({ label: d === 1 ? '1 día' : d + ' días', pick: () => this.upd({ shopDays: d }), bg: d === S.shopDays ? '#344054' : 'transparent' }));
+
+    /* perfil */
+    const kg = v => (v / P.w).toFixed(1).replace('.', ',');
+    const steppers = [
+      { label: 'Altura', value: fnum(P.h / 100, 2) + ' m', dec: () => this.setProf({ h: Math.max(140, P.h - 1) }), inc: () => this.setProf({ h: Math.min(230, P.h + 1) }), decLabel: 'Restar 1 cm', incLabel: 'Sumar 1 cm' },
+      { label: 'Peso', value: fnum(P.w, 1) + ' kg', dec: () => this.setProf({ w: Math.max(40, Math.round((P.w - 0.5) * 10) / 10) }), inc: () => this.setProf({ w: Math.min(200, Math.round((P.w + 0.5) * 10) / 10) }), decLabel: 'Restar medio kilo', incLabel: 'Sumar medio kilo' },
+      { label: 'Edad', value: P.age + ' años', dec: () => this.setProf({ age: Math.max(14, P.age - 1) }), inc: () => this.setProf({ age: Math.min(90, P.age + 1) }), decLabel: 'Restar un año', incLabel: 'Sumar un año' },
+      { label: 'Ajuste de calorías', value: (P.adj > 0 ? '+' : '') + P.adj + ' kcal', dec: () => this.setProf({ adj: P.adj - 50 }), inc: () => this.setProf({ adj: P.adj + 50 }), decLabel: 'Restar 50 kcal', incLabel: 'Sumar 50 kcal' }
+    ];
+    const goals = Object.keys(this.GOALS).map(k => { const on = P.goal === k; return { name: this.GOALS[k].n, desc: this.GOALS[k].d, pick: () => this.setProf({ goal: k }), bd: on ? accent : '#344054', bg: on ? accent : 'transparent', fg: on ? '#0E1013' : '#F2F4F7', sub: on ? '#1D2939' : '#98A2B3' }; });
+    const sexes = [['m', 'Hombre'], ['f', 'Mujer']].map(x => Object.assign({ label: x[1], pick: () => this.setProf({ sex: x[0] }) }, this.pill(P.sex === x[0])));
+    const acts = this.ACTS.map(a => Object.assign({ label: a[1], pick: () => this.setProf({ act: a[0] }) }, this.pill(P.act === a[0])));
+    const mealOpts = [3, 4, 5, 6].map(n => Object.assign({ label: n + ' comidas', pick: () => this.setProf({ meals: n }) }, this.pill(P.meals === n)));
+    const excl = Object.keys(this.EXCL).map(k => { const on = P.excl.indexOf(k) >= 0; return Object.assign({ label: this.EXCL[k][0], pick: () => this.setProf({ excl: on ? P.excl.filter(y => y !== k) : P.excl.concat([k]) }) }, this.pill(on)); });
+
+    /* semana consumida */
+    const wbars = LET.map((l, i) => {
+      const d = this.ds(new Date(mon.getTime() + i * 864e5)), e = S.diary[d];
+      const k = e ? sumDay(e).k : 0;
+      return { l, h: Math.min(100, k / scale * 100).toFixed(0), color: k > hi ? '#FF6B6F' : k >= lo ? '#2EC4B2' : accent, v: k ? N(k) : '' };
+    });
+    const wTarget = (100 - T.k / scale * 100).toFixed(0);
+
+    /* peso */
+    const L = S.log.slice().sort((a, b) => a.d < b.d ? -1 : 1);
+    let advice = 'Anotá tu peso al menos dos veces, separadas por una semana, para ver la tendencia.', adjV = 0;
+    if (L.length >= 2) {
+      const t0 = new Date(L[0].d).getTime(), xs = L.map(e => (new Date(e.d).getTime() - t0) / 864e5), ys = L.map(e => e.w), span = xs[xs.length - 1];
+      if (span < 7) advice = 'Llevás ' + Math.round(span) + ' días de registro. Con 7 o más te muestro el ritmo semanal.';
+      else {
+        const mx = xs.reduce((a, b) => a + b) / xs.length, my = ys.reduce((a, b) => a + b) / ys.length;
+        let nn = 0, dd = 0; xs.forEach((x, i) => { nn += (x - mx) * (ys[i] - my); dd += (x - mx) * (x - mx); });
+        const wk = nn / dd * 7, pct = wk / P.w * 100, G = this.GOALS[P.goal], rlo = G.rate[0], rhi = G.rate[1];
+        const rate = (wk > 0 ? '+' : '') + fnum(wk, 2) + ' kg por semana', rg = fnum(P.w * rlo / 100, 2) + ' a ' + fnum(P.w * rhi / 100, 2) + ' kg por semana', cut = P.goal === 'def';
+        if (pct < rlo) { adjV = cut ? -150 : 150; advice = 'Vas ' + rate + '. Para ' + G.n.toLowerCase() + ' conviene ' + rg + ': ' + (cut ? 'bajás más lento de lo ideal.' : 'subís más lento de lo ideal.'); }
+        else if (pct > rhi) { adjV = cut ? 150 : -150; advice = 'Vas ' + rate + '. Para ' + G.n.toLowerCase() + ' conviene ' + rg + ': ' + (cut ? 'bajás muy rápido y podés perder músculo.' : 'subís rápido y puede ser más grasa que músculo.'); }
+        else advice = 'Vas ' + rate + ', dentro del rango para ' + G.n.toLowerCase() + ' (' + rg + '). Seguí así.';
+      }
+    }
+    const LC = L.slice(-30);
+    let chPts = '', chMax = '', chMin = '', chFrom = '', chTo = '';
+    if (LC.length >= 2) {
+      const ys = LC.map(e => e.w), mn = Math.min.apply(null, ys) - 0.5, mxv = Math.max.apply(null, ys) + 0.5;
+      chPts = LC.map((e, i) => (34 + 286 * i / (LC.length - 1)).toFixed(1) + ',' + (16 + 80 * (1 - (e.w - mn) / (mxv - mn))).toFixed(1)).join(' ');
+      chMax = fnum(mxv, 1); chMin = fnum(mn, 1); chFrom = this.fdate(LC[0].d, { day: 'numeric', month: 'short' }); chTo = this.fdate(LC[LC.length - 1].d, { day: 'numeric', month: 'short' });
+    }
+    const logs = L.slice(-6).reverse().map(e => ({ date: this.fdate(e.d, { weekday: 'short', day: 'numeric', month: 'short' }), w: fnum(e.w, 1), del: () => this.upd({ log: S.log.filter(x => x.d !== e.d) }) }));
+
+    /* hoja de receta */
+    let sh = { name: '', meta: '', ok: false, blocked: false, browse: false, inPlan: false, rows: [], steps: [], slots: [] };
+    if (S.sheet) {
+      const SH = S.sheet, r = this.RB[SH.rid];
+      const si = SH.slot != null && SH.slot < sl.length ? SH.slot : 0;
+      const sw = SH.mode === 'plan' ? (E.plan[si] ? E.plan[si].sw : {}) : SH.sw;
+      const Tm = this.slotT(P, si), m = this.build(r, sw, Tm, sl[si][1] === 's', P);
+      const setSw = (i, k) => {
+        if (SH.mode === 'plan') { const plan = E.plan.slice(); const sw2 = Object.assign({}, plan[si].sw); sw2[i] = k; plan[si] = { rid: plan[si].rid, sw: sw2 }; this.setEntry(sel, { plan }, { chk: {} }); }
+        else { const sw2 = Object.assign({}, SH.sw); sw2[i] = k; this.setState({ sheet: Object.assign({}, SH, { sw: sw2 }) }); }
+      };
+      const fav = S.favs.indexOf(r.id) >= 0, ate = !!E.eaten[si];
+      sh = {
+        name: r.n, meta: sl[si][0] + ', ' + r.min + ' minutos', ok: !!m, blocked: !m, browse: SH.mode === 'browse', inPlan: SH.mode === 'plan',
+        k: m ? N(m.tot.k) : 0, p: m ? Math.round(m.tot.p) : 0, c: m ? Math.round(m.tot.c) : 0, f: m ? Math.round(m.tot.f) : 0,
+        target: 'Objetivo de esta comida: ' + N(Tm.k) + ' kcal, P ' + Math.round(Tm.p) + ', C ' + Math.round(Tm.c) + ', G ' + Math.round(Tm.f),
+        rows: m ? m.items.map(it => {
+          const F = this.FOODS[it.f], a = this.amtTxt(F, it.gr);
+          const alts = it.opts.map((o, k) => [o, k]).filter(x => !ex.has(x[0][0])).map(x => { const on = x[1] === it.pick; return { label: short(this.FOODS[x[0][0]].n), pick: () => setSw(it.i, x[1]), bd: on ? accent : '#344054', bg: on ? accent : 'transparent', fg: on ? '#0E1013' : '#F2F4F7' }; });
+          return { name: F.n, sub: a.sub, raw: a.main, cooked: it.cooked != null ? '≈ ' + it.cooked + ' g' : '—', ck: it.cooked != null ? F.ck : '', hasAlts: alts.length > 1, alts };
+        }) : [],
+        steps: r.steps.map(t => ({ t })),
+        slots: okSlots(r).map(x => Object.assign({ label: x[0][0] + ', ' + N(this.slotT(P, x[1]).k) + ' kcal', pick: () => this.setState({ sheet: Object.assign({}, SH, { slot: x[1] }) }) }, this.pill(x[1] === si))),
+        useLabel: 'Usar en ' + sl[si][0].toLowerCase(),
+        use: () => { const plan = E.plan.slice(); plan[si] = { rid: r.id, sw: Object.assign({}, SH.sw) }; const eaten = Object.assign({}, E.eaten); delete eaten[si]; this.setEntry(sel, { plan, eaten }, { chk: {}, sheet: null, view: 'plan' }); this.say('Agregada a ' + sl[si][0].toLowerCase()); },
+        other: () => { const plan = E.plan.slice(); const id = this.pick(P, sl[si][1], E.plan.map(p => p.rid), si); plan[si] = { rid: id, sw: {} }; this.setEntry(sel, { plan }, { chk: {}, sheet: Object.assign({}, SH, { rid: id }) }); },
+        ateLabel: ate ? 'Comida registrada' : 'Ya lo comí',
+        ate: () => { const eaten = Object.assign({}, E.eaten); if (ate) delete eaten[si]; else if (m) eaten[si] = { k: m.tot.k, p: m.tot.p, c: m.tot.c, f: m.tot.f }; this.setEntry(sel, { eaten }, { sheet: null }); if (!ate && m) this.say(sl[si][0] + ' sumado: ' + N(m.tot.k) + ' kcal'); },
+        ateBg: ate ? '#344054' : accent, ateFg: ate ? '#F2F4F7' : '#0E1013',
+        favLabel: fav ? '★ Favorita' : '☆ Guardar',
+        fav: () => this.upd({ favs: fav ? S.favs.filter(x => x !== r.id) : S.favs.concat([r.id]) })
+      };
+    }
+
+    /* hoja de agregar */
+    let ad = { slot: '', isFood: true, isManual: false, list: [], picked: false };
+    if (S.add) {
+      const A = S.add, setA = ch => this.setState({ add: Object.assign({}, A, ch) });
+      const aq = A.q.trim().toLowerCase();
+      const F = A.food ? this.FOODS[A.food] : null;
+      const fm = F ? { k: F.k * A.g / 100, p: F.p * A.g / 100, c: F.c * A.g / 100, f: F.f * A.g / 100 } : null;
+      const push = item => { this.setEntry(sel, { extra: E.extra.concat([Object.assign({ slot: A.slot }, item)]) }, { add: null }); this.say(item.name + ' sumado: ' + N(item.k) + ' kcal'); };
+      const tabSt = on => ({ bg: on ? '#344054' : 'transparent' });
+      ad = {
+        slot: 'Agregar a ' + sl[A.slot][0].toLowerCase(), isFood: A.tab === 'food', isManual: A.tab === 'manual',
+        tFood: () => setA({ tab: 'food' }), tManual: () => setA({ tab: 'manual' }), bgFood: tabSt(A.tab === 'food').bg, bgManual: tabSt(A.tab === 'manual').bg,
+        q: A.q, onQ: e => setA({ q: e.target.value, food: null }),
+        list: Object.keys(this.FOODS).map(id => this.FOODS[id]).filter(f => !aq || f.n.toLowerCase().indexOf(aq) >= 0).slice(0, aq ? 10 : 8).map(f => ({
+          name: f.n, info: N(f.k) + ' kcal cada 100 ' + (f.ml ? 'ml' : 'g') + ', P ' + fnum(f.p, 1), pick: () => setA({ food: f.id, g: f.u && f.u[2] ? f.u[1] : 100 }),
+          bd: A.food === f.id ? accent : '#344054' })),
+        picked: !!F, fName: F ? F.n : '', fQty: F ? this.amtTxt(F, A.g).main : '', fSub: F ? (F.u && F.u[2] ? A.g + ' g' : this.amtTxt(F, A.g).sub) : '',
+        fK: fm ? N(fm.k) : '', fP: fm ? Math.round(fm.p) : '', fC: fm ? Math.round(fm.c) : '', fF: fm ? Math.round(fm.f) : '',
+        gDec: () => { const st = F && F.u && F.u[2] ? F.u[1] : 10; setA({ g: Math.max(st, A.g - st) }); },
+        gInc: () => { const st = F && F.u && F.u[2] ? F.u[1] : 10; setA({ g: A.g + st }); },
+        gDec2: () => setA({ g: Math.max(10, A.g - 50) }), gInc2: () => setA({ g: A.g + 50 }), notUnit: !(F && F.u && F.u[2]),
+        addFood: () => { if (F) push({ name: short(F.n), qty: this.amtTxt(F, A.g).main, k: fm.k, p: fm.p, c: fm.c, f: fm.f }); },
+        name: A.name, k: A.k, p: A.p, c: A.c, f: A.f,
+        onName: e => setA({ name: e.target.value }), onK: e => setA({ k: e.target.value }), onP: e => setA({ p: e.target.value }), onC: e => setA({ c: e.target.value }), onF: e => setA({ f: e.target.value }),
+        addManual: () => {
+          let k = this.num(A.k); const p = this.num(A.p), c = this.num(A.c), f = this.num(A.f);
+          if (!k) k = p * 4 + c * 4 + f * 9;
+          if (!k) { this.say('Poné las calorías o los macros'); return; }
+          push({ name: A.name.trim() || 'Comida', qty: '', k, p, c, f });
+        }
+      };
+    }
+
+    const go = v => () => this.setState({ view: v, sheet: null, add: null });
+    const tabs = [
+      ['plan', 'Plan', 'M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16zM12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z'],
+      ['recetas', 'Recetas', 'M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3zM8 8h6'],
+      ['compras', 'Compras', 'M5 8h14l-1.2 12H6.2zM9 8V6a3 3 0 0 1 6 0v2'],
+      ['perfil', 'Progreso', 'M5 20V12M10 20V6M15 20v-9M20 20V9']
+    ].map(t => { const on = S.view === t[0]; return { label: t[1], icon: t[2], go: go(t[0]), color: on ? '#0E1013' : '#98A2B3', bg: on ? accent : 'transparent' }; });
+
+    const isToday = sel === today;
+    return {
+      accent, tabs,
+      isPlan: S.view === 'plan', isRecetas: S.view === 'recetas', isCompras: S.view === 'compras', isPerfil: S.view === 'perfil',
+      dayTitle: isToday ? 'Hoy' : this.fdate(sel, { weekday: 'long' }).replace(/^./, c => c.toUpperCase()),
+      daySub: this.fdate(sel, { day: 'numeric', month: 'long' }) + ', ' + this.GOALS[P.goal].n.toLowerCase(),
+      streak, goPerfil: go('perfil'), goCompras: go('compras'), week, prevWeek: shiftWeek(-1), nextWeek: shiftWeek(1),
+      eatK: N(eat.k), tK: N(T.k), eatP: Math.round(eat.p), eatC: Math.round(eat.c), eatF: Math.round(eat.f), tP: T.p, tC: T.c, tF: T.f,
+      bP: bar(eat.p, T.p), bC: bar(eat.c, T.c), bF: bar(eat.f, T.f),
+      arcPct: (toT(eat.k) * 100).toFixed(1), endX: end[0].toFixed(1), endY: end[1].toFixed(1), hasEat: eat.k > 0,
+      tLo, tHi, loTxt: N(lo), hiTxt: N(hi), lLoX: lLo[0].toFixed(0), lLoY: lLo[1].toFixed(0), lHiX: lHi[0].toFixed(0), lHiY: lHi[1].toFixed(0),
+      status, plannedTxt: 'Tu menú de hoy suma ' + N(plannedK) + ' kcal',
+      dayDone: !!E.done, notDone: !E.done,
+      finishDay: () => { this.setEntry(sel, { done: true }); this.say('Día terminado: ' + N(eat.k) + ' kcal'); },
+      reopenDay: () => this.setEntry(sel, { done: false }),
+      meals, regen: () => { this.setEntry(sel, { plan: this.genDay(P), eaten: {} }, { chk: {} }); this.say('Nuevo menú generado'); },
+      q: S.q, onQ: e => this.setState({ q: e.target.value }), rfilters, rlist, rEmpty: rlist.length === 0,
+      shop, sdays, shopProg: tDone + ' de ' + tItems + ' en el carrito', clearShop: () => this.upd({ chk: {} }),
+      copyShop: () => { const txt = lines.join('\n'); try { navigator.clipboard.writeText(txt).then(() => this.say('Lista copiada'), () => this.say('No se pudo copiar')); } catch (e) { this.say('No se pudo copiar'); } },
+      tdee: N(T.tdee), bmr: N(T.bmr), pk: kg(T.p), ck: kg(T.c), fk: kg(T.f),
+      goals, steppers, sexes, acts, mealOpts, excl, wbars, wTarget,
+      lw: fnum(S.lw, 1), lwDec: () => this.setState({ lw: Math.round((S.lw - 0.1) * 10) / 10 }), lwInc: () => this.setState({ lw: Math.round((S.lw + 0.1) * 10) / 10 }),
+      logAdd: () => { const d = this.ds(new Date()); const log = S.log.filter(x => x.d !== d).concat([{ d, w: S.lw }]); this.setProf({ w: S.lw }, { log }); this.say('Peso anotado y plan actualizado'); },
+      hasChart: LC.length >= 2, chPts, chMax, chMin, chFrom, chTo, advice, logs,
+      hasAdj: adjV !== 0, adjLabel: (adjV > 0 ? 'Sumar ' : 'Restar ') + Math.abs(adjV) + ' kcal', applyAdj: () => { this.setProf({ adj: P.adj + adjV }); this.say('Calorías ajustadas'); },
+      hasSheet: !!S.sheet, sh, closeSheet: () => this.setState({ sheet: null }),
+      hasAdd: !!S.add, ad, closeAdd: () => this.setState({ add: null }),
+      hasToast: !!S.toast, toast: S.toast
+    };
+  }
+}
+DC.start(Component, {});
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
+</body>
+</html>
