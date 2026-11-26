@@ -105,6 +105,11 @@ input::placeholder{color:#667085}
     <button type="button" onClick="{{regen}}" style="flex: 1; min-height: 46px; border: 1px solid #2A2E35; border-radius: 14px; background: #1A1D21; color: #F2F4F7; font: 700 15px Archivo, sans-serif">Generar otro menú</button>
     <button type="button" onClick="{{goCompras}}" style="flex: 1; min-height: 46px; border: 1px solid #2A2E35; border-radius: 14px; background: #1A1D21; color: #F2F4F7; font: 700 15px Archivo, sans-serif">Lista de compras</button>
   </div>
+  <sc-if value="{{isDefWeek}}" hint-placeholder-val="{{false}}">
+    <div style="padding: 10px 14px 0">
+      <button type="button" onClick="{{resetDiet}}" style="width: 100%; min-height: 44px; border: 1px dashed #344054; border-radius: 14px; background: transparent; color: #98A2B3; font: 600 14px Archivo, sans-serif">Volver al menú de la dieta para este día</button>
+    </div>
+  </sc-if>
 
   <div style="display: flex; flex-direction: column; gap: 12px; padding: 14px 14px 0">
     <sc-for list="{{meals}}" as="m" hint-placeholder-count="5">
@@ -274,6 +279,16 @@ input::placeholder{color:#667085}
       <button type="button" onClick="{{g.pick}}" style="min-height: 64px; border-radius: 16px; border: 1.5px solid {{g.bd}}; background: {{g.bg}}; color: {{g.fg}}; padding: 10px 12px; text-align: left; font: 700 16px Archivo, sans-serif; line-height: 1.2">{{g.name}}<span style="display: block; margin-top: 3px; font-size: 13px; font-weight: 500; color: {{g.sub}}">{{g.desc}}</span></button>
     </sc-for>
   </div>
+  <sc-if value="{{isDef}}" hint-placeholder-val="{{false}}">
+    <div style="padding: 12px 14px 0">
+      <div style="display: flex; gap: 8px; flex-wrap: wrap">
+        <sc-for list="{{defModes}}" as="o" hint-placeholder-count="2">
+          <button type="button" onClick="{{o.pick}}" style="min-height: 40px; padding: 0 16px; border-radius: 999px; font: 600 14px Archivo, sans-serif; border: 1.5px solid {{o.bd}}; background: {{o.bg}}; color: {{o.fg}}">{{o.label}}</button>
+        </sc-for>
+      </div>
+      <p style="margin: 8px 6px 0; font-size: 13px; color: #98A2B3">{{defNote}}</p>
+    </div>
+  </sc-if>
   <h2 style="margin: 24px 20px 4px; font-size: 20px; font-weight: 800">Tus datos</h2>
   <div style="padding: 0 14px">
     <sc-for list="{{steppers}}" as="s" hint-placeholder-count="4">
@@ -712,6 +727,7 @@ class Component extends DCLogic {
     };
     this.EXCL = { whey: ['Sin whey',['whey']], pescado: ['Sin pescado',['merluza','salmon','atun']], cerdo: ['Sin cerdo',['cerdo']], vacuna: ['Sin carne vacuna',['carne','picada']], huevo: ['Sin huevo',['huevo','clara']], lacteos: ['Sin lácteos',['leche','lechee','yogur','cottage','ricota','queso','mozza','rallado']] };
     this.ACTS = [[1.2,'Sedentario, sin entrenar'],[1.375,'Liviano, entreno 1 a 3 días'],[1.55,'Moderado, entreno 3 a 5 días'],[1.725,'Alto, entreno 6 a 7 días'],[1.9,'Muy alto, doble turno o trabajo físico']];
+    this.DEFWEEK = [['d1','p1','s2','p6'],['d2','p10','d10','p7'],['d4','p15','s5','p12'],['d9','p11','s4','p5'],['d3','p4','s8','p16'],['d5','p9','s2','p14'],['d2','p3','d10','p2']];
     this.KEY = 'masa-design-app-v2';
     const base = { prof: { sex: 'm', age: 23, h: 201, w: 93, act: 1.725, goal: 'volumen', meals: 4, adj: 0, excl: [], v: 2 }, diary: {}, favs: [], log: [], chk: {}, shopDays: 1 };
     let saved = null;
@@ -721,7 +737,7 @@ class Component extends DCLogic {
     if (saved && saved.prof && saved.prof.v !== 2) st.prof = Object.assign({}, st.prof, { act: 1.725, meals: 4, v: 2 });
     const today = this.ds(new Date()), cutoff = this.ds(new Date(Date.now() - 60 * 864e5)), diary = {};
     Object.keys(st.diary || {}).forEach(d => { if (d >= cutoff) diary[d] = st.diary[d]; });
-    diary[today] = diary[today] ? Object.assign({}, diary[today], { plan: this.fixPlan(st.prof, diary[today].plan) }) : { plan: this.genDay(st.prof), eaten: {}, extra: [], done: false };
+    diary[today] = diary[today] ? Object.assign({}, diary[today], { plan: this.fixPlan(st.prof, diary[today].plan) }) : { plan: this.genDay(st.prof, today), eaten: {}, extra: [], done: false };
     st.diary = diary;
     this.state = Object.assign(st, { sel: today, view: 'plan', sheet: null, add: null, rf: 'all', q: '', toast: '', lw: st.prof.w });
   }
@@ -795,7 +811,13 @@ class Component extends DCLogic {
     if (i != null) { const good = l.filter(r => this.fits(r, P, i)); if (good.length) l = good; }
     return l.length ? l[Math.floor(Math.random() * l.length)].id : null;
   }
-  genDay(P) { const used = []; return this.slots(P).map((sl, i) => { const id = this.pick(P, sl[1], used, i); used.push(id); return { rid: id, sw: {} }; }); }
+  usesDefWeek(P) { return P.goal === 'def' && P.meals === 4 && P.fixedDef !== false; }
+  genDay(P, date) {
+    if (date && this.usesDefWeek(P)) {
+      const dow = (new Date(date + 'T12:00').getDay() + 6) % 7, used = [];
+      return this.DEFWEEK[dow].map((rid, i) => { const r = this.RB[rid]; const id = r && this.resolve(r, {}, P) ? rid : this.pick(P, this.slots(P)[i][1], used, i); used.push(id); return { rid: id, sw: {} }; });
+    }
+    const used = []; return this.slots(P).map((sl, i) => { const id = this.pick(P, sl[1], used, i); used.push(id); return { rid: id, sw: {} }; }); }
   fixPlan(P, plan) {
     const sl = this.slots(P);
     if (!plan || plan.length !== sl.length) return this.genDay(P);
@@ -817,22 +839,24 @@ class Component extends DCLogic {
     this.setState(patch);
     try { window.localStorage.setItem(this.KEY, JSON.stringify({ prof: s.prof, diary: s.diary, favs: s.favs, log: s.log, chk: s.chk, shopDays: s.shopDays })); } catch (e) {}
   }
-  newEntry(P) { return { plan: this.genDay(P), eaten: {}, extra: [], done: false }; }
+  newEntry(P, d) { return { plan: this.genDay(P, d), eaten: {}, extra: [], done: false }; }
   setEntry(date, ch, more) {
     const diary = Object.assign({}, this.state.diary);
-    diary[date] = Object.assign({}, diary[date] || this.newEntry(this.state.prof), ch);
+    diary[date] = Object.assign({}, diary[date] || this.newEntry(this.state.prof, date), ch);
     this.upd(Object.assign({ diary }, more || {}));
   }
   setProf(ch, more) {
     const P = Object.assign({}, this.state.prof, ch), today = this.ds(new Date()), diary = {};
     Object.keys(this.state.diary).forEach(d => {
       const e = this.state.diary[d];
-      diary[d] = d >= today && !e.done ? Object.assign({}, e, { plan: this.fixPlan(P, e.plan) }) : e;
+      const menuChanged = this.usesDefWeek(P) !== this.usesDefWeek(this.state.prof) || (this.usesDefWeek(P) && P.meals !== this.state.prof.meals);
+      const untouched = !Object.keys(e.eaten || {}).some(k => e.eaten[k]) && !(e.extra || []).length;
+      diary[d] = d >= today && !e.done ? Object.assign({}, e, { plan: menuChanged && untouched ? this.genDay(P, d) : this.fixPlan(P, e.plan) }) : e;
     });
     this.upd(Object.assign({ prof: P, diary }, more || {}));
   }
   selDay(d) {
-    if (!this.state.diary[d]) { const diary = Object.assign({}, this.state.diary); diary[d] = this.newEntry(this.state.prof); this.upd({ diary, sel: d }); }
+    if (!this.state.diary[d]) { const diary = Object.assign({}, this.state.diary); diary[d] = this.newEntry(this.state.prof, d); this.upd({ diary, sel: d }); }
     else this.setState({ sel: d });
   }
   say(t) { this.setState({ toast: t }); clearTimeout(this._tt); this._tt = setTimeout(() => this.setState({ toast: '' }), 1800); }
@@ -848,7 +872,7 @@ class Component extends DCLogic {
     const accent = this.props.accent ?? '#7C93FF';
     const S = this.state, P = S.prof, T = this.targets(P), sl = this.slots(P);
     const today = this.ds(new Date()), sel = S.sel;
-    const E = S.diary[sel] || this.newEntry(P);
+    const E = S.diary[sel] || this.newEntry(P, sel);
     const D = this.day(P, E.plan);
     const N = v => Math.round(v).toLocaleString('es-AR');
     const fnum = (v, d) => v.toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -1067,7 +1091,7 @@ class Component extends DCLogic {
       accent, tabs,
       isPlan: S.view === 'plan', isRecetas: S.view === 'recetas', isCompras: S.view === 'compras', isPerfil: S.view === 'perfil',
       dayTitle: isToday ? 'Hoy' : this.fdate(sel, { weekday: 'long' }).replace(/^./, c => c.toUpperCase()),
-      daySub: this.fdate(sel, { day: 'numeric', month: 'long' }) + ', ' + this.GOALS[P.goal].n.toLowerCase(),
+      daySub: this.fdate(sel, { day: 'numeric', month: 'long' }) + ', ' + (this.usesDefWeek(P) ? 'dieta de definición' : this.GOALS[P.goal].n.toLowerCase()),
       streak, goPerfil: go('perfil'), goCompras: go('compras'), week, prevWeek: shiftWeek(-1), nextWeek: shiftWeek(1),
       eatK: N(eat.k), tK: N(T.k), eatP: Math.round(eat.p), eatC: Math.round(eat.c), eatF: Math.round(eat.f), tP: T.p, tC: T.c, tF: T.f,
       bP: bar(eat.p, T.p), bC: bar(eat.c, T.c), bF: bar(eat.f, T.f),
@@ -1078,6 +1102,9 @@ class Component extends DCLogic {
       finishDay: () => { this.setEntry(sel, { done: true }); this.say('Día terminado: ' + N(eat.k) + ' kcal'); },
       reopenDay: () => this.setEntry(sel, { done: false }),
       meals, regen: () => { this.setEntry(sel, { plan: this.genDay(P), eaten: {} }, { chk: {} }); this.say('Nuevo menú generado'); },
+      isDefWeek: this.usesDefWeek(P), resetDiet: () => { this.setEntry(sel, { plan: this.genDay(P, sel), eaten: {} }, { chk: {} }); this.say('Menú de la dieta restaurado'); },
+      isDef: P.goal === 'def', defModes: [[true, 'Menú de la dieta'], [false, 'Menú variado']].map(x => Object.assign({ label: x[1], pick: () => this.setProf({ fixedDef: x[0] }) }, this.pill((P.fixedDef !== false) === x[0]))),
+      defNote: P.meals === 4 ? 'El menú de la dieta repite la misma semana de definición: cada día de la semana tiene sus comidas fijas.' : 'El menú de la dieta está armado para 4 comidas. Elegí 4 comidas por día para usarlo.',
       q: S.q, onQ: e => this.setState({ q: e.target.value }), rfilters, rlist, rEmpty: rlist.length === 0,
       shop, sdays, shopProg: tDone + ' de ' + tItems + ' en el carrito', clearShop: () => this.upd({ chk: {} }),
       copyShop: () => { const txt = lines.join('\n'); try { navigator.clipboard.writeText(txt).then(() => this.say('Lista copiada'), () => this.say('No se pudo copiar')); } catch (e) { this.say('No se pudo copiar'); } },
