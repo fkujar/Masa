@@ -149,7 +149,7 @@ input::placeholder{color:#667085}
 <div>
   <div style="padding: 20px 20px 0">
     <h1 style="margin: 0; font-size: 36px; line-height: 1; font-weight: 800; font-stretch: 112%">Recetas</h1>
-    <p style="margin: 6px 0 0; font-size: 14px; color: #98A2B3">35 recetas con porciones ajustadas a tus macros</p>
+    <p style="margin: 6px 0 0; font-size: 14px; color: #98A2B3">{{rcount}} recetas con porciones ajustadas a tus macros</p>
   </div>
   <div style="padding: 16px 14px 0">
     <label for="q" style="display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 14px; border-radius: 16px; background: #1A1D21; border: 1px solid #2A2E35; color: #98A2B3">
@@ -682,11 +682,11 @@ class Component extends DCLogic {
       rec('d4','Overnight oats con yogur y frutos rojos','d','ambos',5,[['avena',60,'C'],['yogur',170,'P',[['cottage',170]]],['leche',120,'X',[['lechee',120]]],['frutos',100,'X',[['banana',100]]],['miel',10,'C'],['nueces',15,'F',[['almendras',15],['mani',15]]]],['En un frasco mezclá avena, yogur, leche y miel.','Sumá la fruta, tapá y dejalo en la heladera toda la noche.','A la mañana agregá los frutos secos picados.'],['Sin cocinar']),
       rec('d5','Yogur con granola y banana','ds','ambos',3,[['yogur',250,'P',[['cottage',200]]],['granola',50,'C',[['avena',50]]],['banana',100,'C',[['frutos',120],['manzana',150]]],['almendras',15,'F',[['nueces',15]]]],['Serví el yogur en un bowl.','Sumá la granola, la fruta cortada y las almendras.'],['Sin cocinar']),
       rec('d6','Tostado de jamón y queso con licuado','d','ambos',10,[['pan',60,'C',[['panf',60]]],['jamon',60,'P'],['queso',30,'F'],['leche',300,'P',[['lechee',300]]],['banana',120,'C',[['frutos',150]]]],['Armá el tostado con el jamón y el queso y llevalo a la sandwichera o sartén hasta que dore.','Licuá la leche con la fruta (y hielo si querés).']),
-      rec('d7','Batido hipercalórico casero','ds','volumen',5,[['lechee',350,'X'],['whey',30,'P',[['yogur',200]]],['avena',50,'C'],['banana',120,'C'],['mani',20,'F'],['miel',15,'C',[['ddl',20]]]],['Poné todo en la licuadora.','Licuá 40 a 60 segundos hasta que la avena quede fina. Si es mucho, tomalo en dos partes.'],['Ideal volumen']),
+      rec('d7','Batido hipercalórico casero','ds','volumen',5,[['lechee',350,'X'],['whey',30,'P',[['yogur',200]]],['avena',50,'C'],['banana',120,'C'],['mani',20,'F'],['miel',15,'C',[['ddl',20]]]],['Poné todo en la licuadora.','Licuá 40 a 60 segundos hasta que la avena quede fina. Si es mucho, tomalo en dos partes.'],['Licuado','Ideal volumen']),
       rec('d8','Tostadas con ricota, miel y nueces','ds','ambos',5,[['pan',60,'C',[['panf',60],['galle',36]]],['ricota',100,'P',[['cottage',120]]],['miel',15,'C',[['ddl',20]]],['nueces',15,'F'],['leche',200,'X',[['lechee',200]]]],['Tostá el pan.','Untá la ricota, sumá la miel y las nueces picadas.','Acompañá con un café con leche.']),
       rec('d9','Omelette de espinaca y queso con tostadas','d','ambos',12,[['huevo',150,'P'],['clara',100,'P'],['espinaca',100,'X'],['queso',20,'F',[['mozza',30]]],['pan',60,'C',[['panf',60]]],['jugo',250,'C',[['banana',120]]]],['Saltá la espinaca 1 a 2 minutos hasta que se reduzca.','Batí huevos y claras, volcá sobre la espinaca y cociná tapado a fuego bajo.','Sumá el queso, doblá y serví con las tostadas.']),
       rec('d10','Bowl de cottage con frutos rojos y granola','ds','ambos',3,[['cottage',200,'P',[['yogur',220]]],['frutos',100,'X',[['banana',100]]],['granola',30,'C',[['avena',30]]],['miel',10,'C'],['almendras',10,'F']],['Serví el cottage y sumá la fruta, la granola, la miel y las almendras.'],['Sin cocinar']),
-      rec('s1','Licuado de proteína con banana','s','ambos',3,[['whey',30,'P',[['yogur',200]]],['leche',300,'X',[['lechee',300]]],['banana',120,'C',[['frutos',150],['avena',30]]],['mani',10,'F',[['almendras',10]]]],['Licuá todo 30 segundos. Ideal después de entrenar.'],['Post entreno']),
+      rec('s1','Licuado de proteína con banana','s','ambos',3,[['whey',30,'P',[['yogur',200]]],['leche',300,'X',[['lechee',300]]],['banana',120,'C',[['frutos',150],['avena',30]]],['mani',10,'F',[['almendras',10]]]],['Licuá todo 30 segundos. Ideal después de entrenar.'],['Licuado','Post entreno']),
       rec('s2','Yogur griego con frutos rojos y miel','s','def',2,[['yogur',200,'P',[['cottage',180]]],['frutos',100,'X'],['miel',10,'C',[['granola',20]]],['granola',30,'C',[['avena',30]]],['nueces',10,'F',[['almendras',10]]]],['Mezclá el yogur con la fruta, la miel y los frutos secos picados.'],['Sin cocinar']),
       rec('s3','Sándwich de maní y banana con leche','s','volumen',5,[['pan',60,'C'],['mani',25,'F'],['banana',100,'C'],['leche',250,'P',[['lechee',250]]]],['Untá el pan con la mantequilla de maní y sumá la banana en rodajas.','Acompañá con el vaso de leche.'],['Ideal volumen']),
       rec('s4','Yogur, fruta y frutos secos','s','ambos',2,[['yogur',170,'P',[['cottage',170]]],['almendras',20,'F',[['nueces',20]]],['manzana',180,'C',[['banana',120]]],['granola',30,'C',[['avena',30]]]],['Yogur en un bowl, la fruta picada y los frutos secos arriba.'],['Sin cocinar']),
@@ -706,13 +706,26 @@ class Component extends DCLogic {
       rec('p9','Fajitas de pollo','p','ambos',20,[['pollo',170,'P',[['carne',170],['cerdo',170]]],['rapi',84,'C'],['verdu',150,'X'],['palta',50,'F',[['queso',25]]]],['Cortá la carne y las verduras en tiras.','Saltealas a fuego fuerte con comino, pimentón y sal.','Rellená las tortillas calientes y sumá la palta.']),
       rec('p10','Bowl de quinoa con pollo y palta','p','ambos',25,[['quinoa',70,'C',[['arroz',70],['arrozi',70]]],['pollo',150,'P',[['atun',130],['huevo',150]]],['palta',60,'F'],['ensalada',100,'X'],['choclo',60,'C']],['Lavá la quinoa y hervila 15 minutos.','Cociná el pollo a la plancha y cortalo en tiras.','Armá el bowl con la quinoa, la ensalada, el choclo, el pollo y la palta.'],['Meal prep']),
       rec('p11','Arroz con pollo','p','ambos',40,[['arroz',90,'C'],['muslo',180,'P',[['pollo',170]]],['verdu',150,'X'],['tomate',100,'X'],['aceite',10,'F']],['Dorá el pollo en trozos con el aceite y retiralo.','Rehogá las verduras, sumá el arroz y nacaralo 1 minuto.','Agregá el tomate, el pollo, pimentón y el doble de agua que de arroz. Cociná tapado 18 minutos.'],['Meal prep']),
-      rec('p12','Bife de cuadril con puré de batata','p','ambos',25,[['carne',180,'P',[['cerdo',180]]],['batata',300,'C',[['papa',300]]],['ensalada',100,'X'],['aceite',10,'F']],['Horneá la batata entera 40 minutos a 200 °C (o hervila) y pisala con sal.','Bife a la plancha bien caliente, 3 a 4 minutos por lado.','Serví con ensalada y el aceite.']),
+      rec('p12','Bife de cuadril con puré de batata','p','ambos',15,[['carne',180,'P',[['cerdo',180]]],['batata',300,'C',[['papa',300]]],['ensalada',100,'X'],['aceite',10,'F']],['Pinchá la batata con un tenedor y cocinala en el microondas 8 a 10 minutos; pisala con sal.','Bife a la plancha bien caliente, 3 a 4 minutos por lado.','Serví con ensalada y el aceite.']),
       rec('p13','Pizza casera en tortillas','p','volumen',15,[['rapi',84,'C'],['tomate',80,'X'],['mozza',80,'F'],['jamon',60,'P',[['pollo',80]]]],['Poné las tortillas en una placa y untá el tomate con orégano.','Sumá la mozzarella y el jamón (o pollo ya cocido).','Horno fuerte 8 a 10 minutos hasta que el queso burbujee.'],['Ideal volumen']),
       rec('p14','Tortilla de papas al horno','p','ambos',40,[['huevo',150,'P'],['clara',100,'P'],['papa',250,'C'],['cebolla',60,'X'],['aceite',10,'F']],['Hervé la papa en cubos 10 minutos y rehogá la cebolla con el aceite.','Mezclá con los huevos y claras batidos, sal y pimienta.','Horneá en molde a 180 °C, 20 a 25 minutos.']),
       rec('p15','Ensalada completa con atún y huevo','p','def',20,[['atun',120,'P',[['pollo',150]]],['huevo',100,'P'],['papa',200,'C'],['choclo',60,'C'],['ensalada',200,'X'],['aceite',10,'F']],['Hervé la papa en cubos y los huevos (10 minutos).','Mezclá todo con la ensalada y aliñá con el aceite, sal y limón.']),
-      rec('p16','Fideos con pollo y verduras','p','ambos',25,[['fideos',100,'C'],['pollo',150,'P',[['cerdo',150]]],['verdu',150,'X'],['rallado',10,'X'],['aceite',10,'F']],['Hervé los fideos al dente.','Salteá el pollo en cubos con el aceite y sumá las verduras.','Mezclá con los fideos y terminá con el queso rallado.'])
+      rec('p16','Fideos con pollo y verduras','p','ambos',25,[['fideos',100,'C'],['pollo',150,'P',[['cerdo',150]]],['verdu',150,'X'],['rallado',10,'X'],['aceite',10,'F']],['Hervé los fideos al dente.','Salteá el pollo en cubos con el aceite y sumá las verduras.','Mezclá con los fideos y terminá con el queso rallado.']),
+      rec('b1','Licuado de avena, banana y maní','ds','ambos',5,[['leche',300,'X',[['lechee',300]]],['whey',30,'P',[['yogur',250]]],['avena',60,'C'],['banana',120,'C',[['frutos',150]]],['mani',12,'F',[['almendras',12]]]],['Poné todo en la licuadora: primero la leche y después el resto.','Licuá 40 a 60 segundos hasta que la avena quede fina. Sumá hielo si lo querés bien frío.'],['Licuado','Sin cocinar']),
+      rec('b2','Licuado de frutos rojos y avena','ds','ambos',5,[['leche',300,'X',[['lechee',300]]],['whey',30,'P',[['yogur',250]]],['frutos',150,'C',[['banana',120]]],['avena',40,'C'],['miel',15,'C'],['almendras',8,'F',[['mani',10]]]],['Poné todo en la licuadora, con los frutos rojos congelados tal cual.','Licuá 40 a 60 segundos hasta que quede liso.'],['Licuado','Sin cocinar']),
+      rec('b3','Licuado de café proteico','ds','ambos',5,[['leche',300,'X',[['lechee',300]]],['whey',30,'P',[['yogur',250]]],['banana',150,'C'],['avena',30,'C'],['mani',8,'F',[['almendras',8]]]],['Prepará un café (o 1 cucharadita de café instantáneo con un chorrito de agua caliente).','Licuá el café con todo lo demás y hielo, 40 a 60 segundos.'],['Licuado','Sin cocinar']),
+      rec('b4','Licuado de chocolate y banana','ds','ambos',5,[['leche',300,'X',[['lechee',300]]],['whey',30,'P',[['yogur',250]]],['banana',120,'C'],['avena',40,'C'],['cacao',10,'X'],['mani',10,'F',[['almendras',10]]]],['Poné todo en la licuadora con hielo.','Licuá 40 a 60 segundos hasta que la avena quede fina.'],['Licuado','Sin cocinar']),
+      rec('p17','Arroz con pollo y verduras en una sartén','p','ambos',20,[['pollo',170,'P',[['muslo',180],['carne',170],['cerdo',170]]],['arroz',80,'C',[['arrozi',80],['fideos',80]]],['verdu',200,'X'],['aceite',10,'F']],['Hervé el arroz (podés dejar hecho para 3 días).','Dorá el pollo en cubos con el aceite, 6 a 8 minutos.','Sumá las verduras (sirven congeladas) 4 minutos, agregá el arroz, condimentá y mezclá.'],['Meal prep']),
+      rec('p18','Wraps de atún y queso','p','ambos',5,[['rapi',126,'C'],['atun',120,'P',[['pollo',150],['jamon',100]]],['choclo',60,'C'],['ensalada',80,'X'],['queso',20,'F',[['palta',50]]]],['Mezclá el atún con el choclo, sal y limón.','Rellená las tortillas con la mezcla, la lechuga y tomate y el queso, y enrollá. Si querés, calentalas 20 segundos en la sartén.'],['Sin cocinar']),
+      rec('p19','Pollo al horno con papas','p','ambos',40,[['pollo',180,'P',[['muslo',190],['merluza',230]]],['papah',350,'C',[['batata',350]]],['aceite',10,'F'],['ensalada',100,'X']],['Poné en una fuente el pollo en trozos y las papas en gajos con el aceite, sal, pimentón y orégano.','Horneá a 200 °C 35 a 40 minutos, dando vuelta una vez. No hay que hacer nada más.','Serví con ensalada.'],['Una fuente']),
+      rec('p20','Arroz con atún, huevo y choclo','p','ambos',15,[['arroz',90,'C',[['fideos',90],['papa',350]]],['atun',120,'P',[['pollo',150]]],['huevo',50,'P'],['choclo',60,'C'],['ensalada',100,'X'],['aceite',10,'F',[['palta',50]]]],['Hervé el arroz y el huevo (10 minutos) al mismo tiempo.','Mezclá con el atún, el choclo y la ensalada, y aliñá con el aceite, sal y limón.'],['Meal prep']),
+      rec('p21','Fideos con atún y salsa','p','ambos',15,[['fideos',100,'C'],['atun',120,'P',[['pollo',150],['picada',150]]],['tomate',200,'X'],['rallado',10,'X'],['aceite',10,'F']],['Hervé los fideos.','Mientras, calentá el tomate con el atún, sal y orégano 5 minutos.','Mezclá con los fideos y terminá con el queso rallado y el aceite.']),
+      rec('p22','Sándwich de pollo con fruta','p','ambos',15,[['panf',100,'C',[['pan',100],['panh',120]]],['pollo',150,'P',[['jamon',100],['atun',120]]],['queso',20,'F',[['palta',50]]],['tomatef',60,'X'],['ensalada',40,'X'],['banana',120,'C',[['manzana',180]]]],['Cociná el pollo en filetes finos a la plancha, 3 a 4 minutos por lado.','Armá el sándwich con el pollo, el queso, el tomate y la lechuga.','Fruta de postre.'])
     ];
     this.RB = {}; this.R.forEach(r => { this.RB[r.id] = r; });
+    // Recetas más elaboradas: siguen existiendo para los días ya guardados, pero no se proponen más.
+    ['d3','d9','p2','p4','p7','p10','p11','p14'].forEach(id => { this.RB[id].hide = true; });
+    this.R = this.R.filter(r => !r.hide);
     this.GOALS = {
       volumen: { n: 'Volumen limpio', d: '+350 kcal, poca grasa', add: 350, pk: 2.0, fk: 0.9, rate: [0.25, 0.5] },
       peso: { n: 'Aumento de peso', d: '+600 kcal, más rápido', add: 600, pk: 1.8, fk: 1.0, rate: [0.5, 0.75] },
@@ -727,7 +740,7 @@ class Component extends DCLogic {
     };
     this.EXCL = { whey: ['Sin whey',['whey']], pescado: ['Sin pescado',['merluza','salmon','atun']], cerdo: ['Sin cerdo',['cerdo']], vacuna: ['Sin carne vacuna',['carne','picada']], huevo: ['Sin huevo',['huevo','clara']], lacteos: ['Sin lácteos',['leche','lechee','yogur','cottage','ricota','queso','mozza','rallado']] };
     this.ACTS = [[1.2,'Sedentario, sin entrenar'],[1.375,'Liviano, entreno 1 a 3 días'],[1.55,'Moderado, entreno 3 a 5 días'],[1.725,'Alto, entreno 6 a 7 días'],[1.9,'Muy alto, doble turno o trabajo físico']];
-    this.DEFWEEK = [['d1','p1','s2','p6'],['d2','p10','d10','p7'],['d4','p15','s5','p12'],['d9','p11','s4','p5'],['d3','p4','s8','p16'],['d5','p9','s2','p14'],['d2','p3','d10','p2']];
+    this.DEFWEEK = [['d1','p1','b2','p6'],['d2','p17','d10','p18'],['d4','p15','b3','p12'],['b1','p20','s4','p5'],['b1','p21','b4','p16'],['d5','p9','s2','p22'],['d2','p3','d10','p19']];
     this.KEY = 'masa-design-app-v2';
     const base = { prof: { sex: 'm', age: 23, h: 201, w: 93, act: 1.725, goal: 'volumen', meals: 4, adj: 0, excl: [], v: 2 }, diary: {}, favs: [], log: [], chk: {}, shopDays: 1 };
     let saved = null;
@@ -738,6 +751,10 @@ class Component extends DCLogic {
     const today = this.ds(new Date()), cutoff = this.ds(new Date(Date.now() - 60 * 864e5)), diary = {};
     Object.keys(st.diary || {}).forEach(d => { if (d >= cutoff) diary[d] = st.diary[d]; });
     diary[today] = diary[today] ? Object.assign({}, diary[today], { plan: this.fixPlan(st.prof, diary[today].plan) }) : { plan: this.genDay(st.prof, today), eaten: {}, extra: [], done: false };
+    if (st.menuV !== 3) {
+      Object.keys(diary).forEach(d => { const e = diary[d], untouched = !Object.keys(e.eaten || {}).some(k => e.eaten[k]) && !(e.extra || []).length; if (d >= today && !e.done && untouched) diary[d] = Object.assign({}, e, { plan: this.genDay(st.prof, d) }); });
+      st.menuV = 3;
+    }
     st.diary = diary;
     this.state = Object.assign(st, { sel: today, view: 'plan', sheet: null, add: null, rf: 'all', q: '', toast: '', lw: st.prof.w });
   }
@@ -824,7 +841,7 @@ class Component extends DCLogic {
     const used = plan.map(p => p.rid);
     return plan.map((p, i) => {
       const r = this.RB[p.rid];
-      if (!r || !this.catOk(r, sl[i][1]) || !this.goalOk(r, P) || !this.resolve(r, p.sw, P)) { const id = this.pick(P, sl[i][1], used, i); used.push(id); return { rid: id, sw: {} }; }
+      if (!r || r.hide || !this.catOk(r, sl[i][1]) || !this.goalOk(r, P) || !this.resolve(r, p.sw, P)) { const id = this.pick(P, sl[i][1], used, i); used.push(id); return { rid: id, sw: {} }; }
       return p;
     });
   }
@@ -837,7 +854,7 @@ class Component extends DCLogic {
   upd(patch) {
     const s = Object.assign({}, this.state, patch);
     this.setState(patch);
-    try { window.localStorage.setItem(this.KEY, JSON.stringify({ prof: s.prof, diary: s.diary, favs: s.favs, log: s.log, chk: s.chk, shopDays: s.shopDays })); } catch (e) {}
+    try { window.localStorage.setItem(this.KEY, JSON.stringify({ prof: s.prof, diary: s.diary, favs: s.favs, log: s.log, chk: s.chk, shopDays: s.shopDays, menuV: s.menuV })); } catch (e) {}
   }
   newEntry(P, d) { return { plan: this.genDay(P, d), eaten: {}, extra: [], done: false }; }
   setEntry(date, ch, more) {
@@ -939,6 +956,7 @@ class Component extends DCLogic {
     const rlist = this.R.filter(r => {
       if (S.rf === 'fav' && S.favs.indexOf(r.id) < 0) return false;
       if (['d', 'p', 's'].indexOf(S.rf) >= 0 && r.cats.indexOf(S.rf) < 0) return false;
+      if (S.rf === 'lic' && r.tags.indexOf('Licuado') < 0) return false;
       if (q && !(r.n.toLowerCase().indexOf(q) >= 0 || r.ings.some(i => [i.f].concat(i.alts.map(a => a[0])).some(f => this.FOODS[f].n.toLowerCase().indexOf(q) >= 0)))) return false;
       return true;
     }).map(r => {
@@ -949,7 +967,7 @@ class Component extends DCLogic {
       return { name: (S.favs.indexOf(r.id) >= 0 ? '★ ' : '') + r.n, kcal: k, p, meta: cat + ', ' + r.min + ' min' + (nv ? ', ' + nv + ' variantes' : ''),
         open: () => this.setState({ sheet: { mode: 'browse', slot: o.length ? o[0][1] : 0, rid: r.id, sw: {} } }) };
     });
-    const rfilters = [['all', 'Todas'], ['d', 'Desayuno y merienda'], ['p', 'Almuerzo y cena'], ['s', 'Snacks'], ['fav', 'Favoritas']].map(x => Object.assign({ label: x[1], pick: () => this.setState({ rf: x[0] }) }, this.pill(S.rf === x[0])));
+    const rfilters = [['all', 'Todas'], ['d', 'Desayuno y merienda'], ['p', 'Almuerzo y cena'], ['s', 'Snacks'], ['lic', 'Licuados'], ['fav', 'Favoritas']].map(x => Object.assign({ label: x[1], pick: () => this.setState({ rf: x[0] }) }, this.pill(S.rf === x[0])));
 
     /* compras */
     const SC = [['prot', 'Carnes, pescados y huevos'], ['lac', 'Lácteos'], ['carb', 'Cereales, panes y legumbres'], ['fv', 'Frutas y verduras'], ['grasa', 'Frutos secos y aceites'], ['otros', 'Despensa']];
@@ -1089,7 +1107,7 @@ class Component extends DCLogic {
     const isToday = sel === today;
     return {
       accent, tabs,
-      isPlan: S.view === 'plan', isRecetas: S.view === 'recetas', isCompras: S.view === 'compras', isPerfil: S.view === 'perfil',
+      rcount: this.R.length, isPlan: S.view === 'plan', isRecetas: S.view === 'recetas', isCompras: S.view === 'compras', isPerfil: S.view === 'perfil',
       dayTitle: isToday ? 'Hoy' : this.fdate(sel, { weekday: 'long' }).replace(/^./, c => c.toUpperCase()),
       daySub: this.fdate(sel, { day: 'numeric', month: 'long' }) + ', ' + (this.usesDefWeek(P) ? 'dieta de definición' : this.GOALS[P.goal].n.toLowerCase()),
       streak, goPerfil: go('perfil'), goCompras: go('compras'), week, prevWeek: shiftWeek(-1), nextWeek: shiftWeek(1),
